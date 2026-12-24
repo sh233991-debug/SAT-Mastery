@@ -905,6 +905,24 @@
   <!-- ======================================================================= -->
   <!-- MODAL 2: AUTHENTICATION & CLOUD SYNC MODAL                              -->
   <!-- ======================================================================= -->
+  <div id="adminModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-bluebook-navy text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="adminTitle" class="font-extrabold text-lg">Admin dashboard</h3>
+        <button onclick="closeAdmin()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 overflow-y-auto">
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div id="adminTotal" class="font-extrabold text-xl text-slate-900">0</div><div class="text-xs text-slate-500">Accounts</div></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div id="adminActive" class="font-extrabold text-xl text-emerald-700">0</div><div class="text-xs text-slate-500">Active in the last 7 days</div></div>
+        </div>
+        <input id="adminSearch" type="search" oninput="renderAdminList()" placeholder="Search name or email" aria-label="Search name or email" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
+        <div id="adminStatus" class="text-sm text-slate-500"></div>
+        <ul id="adminList" class="space-y-2"></ul>
+      </div>
+    </div>
+  </div>
+
   <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-bluebook-navy text-white px-6 py-5 flex items-center justify-between">
@@ -943,6 +961,8 @@
             <div class="text-[11px] text-slate-500">Highlights</div>
           </div>
         </div>
+
+        <button id="adminOpenBtn" onclick="openAdmin()" class="hidden w-full py-2.5 px-4 rounded-xl bg-bluebook-blue text-white font-bold text-sm">Admin dashboard</button>
 
         <div class="flex items-center justify-between gap-2 pt-2">
           <button onclick="forceCloudSyncNow()"
@@ -3129,6 +3149,9 @@
       doc,
       getDoc,
       setDoc,
+      collection,
+      getDocs,
+      serverTimestamp,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -3252,7 +3275,10 @@
           try {
             if (authFormMode === 'signup') {
               const cred = await createUserWithEmailAndPassword(auth, email, password);
-              if (fullName) await updateProfile(cred.user, { displayName: fullName });
+              if (fullName) {
+                await updateProfile(cred.user, { displayName: fullName });
+                saveProfile(cred.user);
+              }
               closeAuthModal();
               showToast('Account created! Progress synced to cloud.');
             } else {
@@ -3298,9 +3324,92 @@
         // Roles are read from roles/{uid}; the website can never write them. No record means student.
         // This only controls what is shown. Firestore rules are what protect data.
         const ROLE_NAMES = { superAdmin: 'Super Admin', tutor: 'Tutor', contentEditor: 'Content Editor' };
+        // Each person saves their own profile; only a Super Admin can list them (enforced by rules)
+        let adminRows = [];
+        async function saveProfile(user) {
+          if (!user || !user.email) return;
+          try {
+            await setDoc(doc(db, 'profiles', user.uid), {
+              name: (user.displayName || '').slice(0, 100),
+              email: user.email,
+              lastActive: serverTimestamp()
+            });
+          } catch (err) {
+            console.warn('Profile save failed:', err);
+          }
+        }
+
+        function resetAdmin() {
+          adminRows = [];
+          document.getElementById('adminList').textContent = '';
+          document.getElementById('adminSearch').value = '';
+          document.getElementById('adminTotal').textContent = '0';
+          document.getElementById('adminActive').textContent = '0';
+          document.getElementById('adminOpenBtn').classList.add('hidden');
+          window.closeAdmin();
+        }
+
+        window.closeAdmin = function() {
+          const m = document.getElementById('adminModal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        };
+
+        window.openAdmin = async function() {
+          if (window.currentRole !== 'superAdmin') return;
+          const uid = currentAuthUser.uid;
+          const status = document.getElementById('adminStatus');
+          closeAuthModal();
+          const m = document.getElementById('adminModal');
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+          status.textContent = 'Loading accounts…';
+          try {
+            const snap = await getDocs(collection(db, 'profiles'));
+            if (!currentAuthUser || currentAuthUser.uid !== uid) return;
+            adminRows = snap.docs.map(d => {
+              const p = d.data();
+              return { name: String(p.name || ''), email: String(p.email || ''), last: p.lastActive?.toDate?.() || null };
+            }).sort((a, b) => (b.last || 0) - (a.last || 0));
+            const weekAgo = Date.now() - 7 * 86400000;
+            document.getElementById('adminTotal').textContent = adminRows.length;
+            document.getElementById('adminActive').textContent = adminRows.filter(r => r.last && r.last >= weekAgo).length;
+            window.renderAdminList();
+          } catch (err) {
+            console.warn('Admin list failed:', err);
+            status.textContent = 'Could not load accounts. Check that the new Firestore rules are published.';
+          }
+        };
+
+        window.renderAdminList = function() {
+          const q = document.getElementById('adminSearch').value.trim().toLowerCase();
+          const rows = adminRows.filter(r => `${r.name} ${r.email}`.toLowerCase().includes(q));
+          const list = document.getElementById('adminList');
+          list.textContent = '';
+          document.getElementById('adminStatus').textContent = rows.length ? '' : 'No matching accounts.';
+          rows.forEach(r => {
+            const li = document.createElement('li');
+            li.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200';
+            [[r.name || '(no name)', 'font-bold text-sm text-slate-900'],
+             [r.email, 'text-xs text-slate-500 break-all'],
+             [r.last ? `Last active ${r.last.toLocaleDateString()}` : 'Last active unknown', 'text-xs text-slate-500']
+            ].forEach(([text, cls]) => {
+              const div = document.createElement('div');
+              div.className = cls;
+              div.textContent = text; // never innerHTML: names are typed by users
+              li.appendChild(div);
+            });
+            list.appendChild(li);
+          });
+        };
+
+        document.getElementById('adminModal').addEventListener('mousedown', (e) => { if (e.target.id === 'adminModal') window.closeAdmin(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.closeAdmin(); });
+
         async function loadRole(user) {
           const el = document.getElementById('profileRole');
           window.currentRole = 'student';
+          resetAdmin();
           el.textContent = '';
           el.classList.add('hidden');
           if (!user) return;
@@ -3311,6 +3420,7 @@
             window.currentRole = role;
             el.textContent = `Role: ${ROLE_NAMES[role]}`;
             el.classList.remove('hidden');
+            if (role === 'superAdmin') document.getElementById('adminOpenBtn').classList.remove('hidden');
           } catch (err) {
             console.warn('Role check failed:', err);
           }
@@ -3326,6 +3436,7 @@
           }
 
           loadRole(currentAuthUser);
+          saveProfile(user);
           loadState(); // only this account's (or the guest's) saved copy
           if (!user) {
             applyRestoredState();
