@@ -925,6 +925,7 @@
             <div class="mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Cloud Sync Active
             </div>
+            <div id="profileRole" class="hidden mt-1 text-[11px] font-bold text-slate-700"></div>
           </div>
         </div>
 
@@ -3294,6 +3295,27 @@
           }
         };
 
+        // Roles are read from roles/{uid}; the website can never write them. No record means student.
+        // This only controls what is shown. Firestore rules are what protect data.
+        const ROLE_NAMES = { superAdmin: 'Super Admin', tutor: 'Tutor', contentEditor: 'Content Editor' };
+        async function loadRole(user) {
+          const el = document.getElementById('profileRole');
+          window.currentRole = 'student';
+          el.textContent = '';
+          el.classList.add('hidden');
+          if (!user) return;
+          try {
+            const snap = await getDoc(doc(db, 'roles', user.uid));
+            const role = snap.exists() ? snap.data().role : 'student';
+            if (!currentAuthUser || currentAuthUser.uid !== user.uid || !ROLE_NAMES[role]) return;
+            window.currentRole = role;
+            el.textContent = `Role: ${ROLE_NAMES[role]}`;
+            el.classList.remove('hidden');
+          } catch (err) {
+            console.warn('Role check failed:', err);
+          }
+        }
+
         onAuthStateChanged(auth, async (user) => {
           clearTimeout(cloudSaveTimer);
           cloudReady = false;
@@ -3303,6 +3325,7 @@
             unsubscribeUserDoc = null;
           }
 
+          loadRole(currentAuthUser);
           loadState(); // only this account's (or the guest's) saved copy
           if (!user) {
             applyRestoredState();
