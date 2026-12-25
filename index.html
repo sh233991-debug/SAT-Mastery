@@ -354,7 +354,7 @@
           </svg>
         </button>
 
-        <button onclick="openPractice()" class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-bluebook-blue text-white">Practice</button>
+        <div class="flex flex-wrap gap-1"><button onclick="openPractice('bank')" class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-bluebook-blue text-white">Question Bank</button><button onclick="openPractice('set')" class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-bluebook-blue text-white">Practice</button><button onclick="openTests()" class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-bluebook-blue text-white">Tests</button></div>
 <button onclick="openAuthModal()"
           class="px-3 py-1.5 rounded-xl bg-bluebook-navy hover:bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-xs transition-colors">
           <span id="accountAvatarBadge" class="w-5 h-5 rounded-full bg-white/20 text-white text-[11px] font-extrabold flex items-center justify-center">G</span>
@@ -909,26 +909,35 @@
   <!-- MODAL 2: AUTHENTICATION & CLOUD SYNC MODAL                              -->
   <!-- ======================================================================= -->
   <div id="pracModal" class="fixed inset-0 bg-white z-50 hidden flex-col" role="dialog" aria-modal="true" aria-label="SAT practice">
-    <div class="bg-bluebook-navy text-white px-5 py-3 flex items-center justify-between"><h3 class="font-extrabold text-lg">SAT Question Bank</h3>
+    <div class="bg-bluebook-navy text-white px-5 py-3 flex items-center justify-between"><h3 id="pTitle" class="font-extrabold text-lg">Practice</h3>
       <button onclick="closePractice()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/10 text-white font-bold">✕</button></div>
     <div class="flex-1 overflow-y-auto p-4"><div class="max-w-2xl mx-auto space-y-3 text-slate-900">
       <div class="grid grid-cols-2 gap-2"><select id="pTest" aria-label="Test" onchange="startPractice()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select><select id="pSection" aria-label="Subject" onchange="startPractice()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select><select id="pDomain" aria-label="Domain" onchange="startPractice()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select><select id="pDifficulty" aria-label="Difficulty" onchange="startPractice()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select></div>
       <label class="flex items-center gap-2 text-sm font-bold"><input id="pAuto" type="checkbox" onchange="setAuto()"> Show the answer as soon as I choose</label>
+      <div id="pSetRow" class="flex gap-2"><select id="pCount" aria-label="Number of questions" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="10">10 questions</option><option value="20">20 questions</option><option value="27">27 questions</option><option value="">All questions</option></select><button onclick="startPractice()" class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-bluebook-blue text-white">New set</button></div>
       <div id="pStatus" role="status" class="text-sm font-bold text-slate-500"></div>
       <div id="pBody" class="space-y-3"></div>
       <div class="flex justify-between"><button  onclick="stepPractice(-1)" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Previous</button><button  onclick="stepPractice(1)" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Next</button></div>
     </div></div>
   </div>
 
-  <div id="bankModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Question Bank">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+  <div id="examModal" class="fixed inset-0 bg-white z-50 hidden flex-col" role="dialog" aria-modal="true" aria-label="Timed test">
+    <div class="bg-bluebook-navy text-white px-5 py-3 flex items-center justify-between gap-3"><h3 id="exTitle" class="font-extrabold">Timed full tests</h3><b id="exTime" class="text-lg"></b>
+      <button onclick="closeExam()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/10 font-bold">✕</button></div>
+    <div class="flex-1 overflow-y-auto p-4"><div id="exBody" class="max-w-6xl mx-auto space-y-3 text-slate-900"></div></div>
+  </div>
+
+  <div id="bankModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-0 sm:p-3" role="dialog" aria-modal="true" aria-label="Question Bank">
+    <div class="bg-white w-full h-full max-w-6xl flex flex-col shadow-2xl overflow-hidden">
       <div class="bg-bluebook-navy text-white px-5 py-4 flex items-center justify-between"><h3 class="font-extrabold text-lg">Question Bank</h3>
         <button onclick="closeBank()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/10 text-white font-bold">✕</button></div>
+      <nav class="flex flex-wrap gap-2 px-5 pt-3"><button onclick="adminGo('accounts')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Accounts</button><button onclick="adminGo('questions')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Questions</button><button onclick="adminGo('full')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Full tests</button><button onclick="adminGo('import')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Import PDF</button></nav>
       <div class="p-5 overflow-y-auto">
         <div id="bankStatus" role="status" class="text-sm font-bold text-slate-500 mb-2"></div>
         <div id="bankListView" class="space-y-3">
-          <button onclick="editQuestion()" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">New question</button> <button  onclick="showTests()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Tests</button>
+          <button onclick="editQuestion()" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">New question</button> <button  onclick="showTests()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Practice sets</button>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="bfSection" aria-label="Filter by section" onchange="renderBank()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="">All sections</option><option value="rw">Reading and Writing</option><option value="math">Math</option></select><select id="bfStatus" aria-label="Filter by status" onchange="renderBank()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select><input id="bfSearch" type="search" oninput="renderBank()" placeholder="Search text, domain, skill" aria-label="Search" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></div>
+          <div class="flex flex-wrap gap-2"><button onclick="selectShown()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Select all shown</button><button onclick="bulk('published')" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Publish selected</button><button onclick="bulk('archived')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Archive selected</button><button onclick="bulk('delete')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Delete selected</button></div>
           <ul id="bankList" class="space-y-2"></ul>
         </div>
         <div id="bankTestView" class="hidden space-y-2">
@@ -937,12 +946,28 @@
           <div id="tQuestions" class="space-y-1 max-h-64 overflow-y-auto"></div>
           <div class="flex flex-wrap gap-2"><button  onclick="showBankList()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Back</button><button  onclick="saveTest('draft')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Save draft</button><button  onclick="saveTest('published')" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Publish test</button></div>
         </div>
+        <div id="bankImportView" class="hidden space-y-2">
+          <p class="text-sm text-slate-500">Each question: a number (1.), optional "Passage:", the question, choices A) to D) on their own lines, "Answer: B", "Explanation: …". Typed-answer questions have no choices.</p>
+          <input id="impFile" type="file" accept="application/pdf" onchange="readPdf()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
+          <textarea id="impText" rows="12" placeholder="Text from the PDF appears here. Fix it before checking." aria-label="Text to import" oninput="clearImport()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2"><select id="impDomain" aria-label="Domain" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select><input id="impSkill" placeholder="Skill" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><select id="impDifficulty" aria-label="Difficulty" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="medium">Medium</option><option value="easy">Easy</option><option value="hard">Hard</option></select><select id="impPool" aria-label="Used in" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="test">Full tests only</option><option value="practice">Practice and tests</option></select></div>
+          <button onclick="checkImport()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Check questions</button> <button onclick="saveImport()" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Save as drafts</button>
+          <pre id="impPreview" class="text-xs text-slate-700 whitespace-pre-wrap"></pre>
+        </div>
+        <div id="bankFullView" class="hidden space-y-2">
+          <select id="fPick" aria-label="Choose a full test" onchange="pickFull()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select>
+          <input id="fTitle" placeholder="Test name, for example May 2026" maxlength="100" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
+          <div class="grid grid-cols-3 gap-2 text-xs"><label>Easy points<input id="ptEasy" type="number" min="1" value="30" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></label><label>Medium points<input id="ptMedium" type="number" min="1" value="20" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></label><label>Hard points<input id="ptHard" type="number" min="1" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></label></div>
+          <div id="fModules" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <button onclick="saveFull('draft')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Save draft</button> <button onclick="saveFull('published')" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Publish full test</button>
+        </div>
         <div id="bankEditView" class="hidden space-y-2" oninput="refreshPreview()">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><select id="qSection" aria-label="Section" onchange="fillDomains()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="rw">Reading and Writing</option><option value="math">Math</option></select><select id="qDomain" aria-label="Domain" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select>
             <input id="qSkill" placeholder="Skill" aria-label="Skill" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><select id="qDifficulty" aria-label="Difficulty"  class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
           <select id="qType" aria-label="Question type" onchange="toggleType()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="mc">Multiple choice</option><option value="spr">Typed answer</option></select>
           <textarea id="qPassage" rows="4" placeholder="Passage (optional). HTML, tables and SVG graphs work" aria-label="Passage (optional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><textarea id="qPrompt" rows="2" placeholder="Question" aria-label="Question" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea>
           <div id="qChoices" class="space-y-2"><textarea id="qChoiceA" rows="1" placeholder="Choice A" aria-label="Choice A" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><textarea id="qChoiceB" rows="1" placeholder="Choice B" aria-label="Choice B" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><textarea id="qChoiceC" rows="1" placeholder="Choice C" aria-label="Choice C" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><textarea id="qChoiceD" rows="1" placeholder="Choice D" aria-label="Choice D" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea></div>
+          <select id="qPool" aria-label="Used in" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="practice">Practice and tests</option><option value="test">Full tests only</option></select>
           <input id="qAnswer" aria-label="Correct answer" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
           <textarea id="qExplanation" rows="3" placeholder="Explanation" aria-label="Explanation" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea>
           <div id="qPreview" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm"></div>
@@ -952,12 +977,13 @@
     </div>
   </div>
 
-  <div id="adminModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+  <div id="adminModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="bg-white w-full h-full max-w-6xl flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-bluebook-navy text-white px-6 py-4 flex items-center justify-between">
         <h3 id="adminTitle" class="font-extrabold text-lg">Admin dashboard</h3>
         <button onclick="closeAdmin()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
       </div>
+      <nav class="flex flex-wrap gap-2 px-5 pt-3"><button onclick="adminGo('accounts')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Accounts</button><button onclick="adminGo('questions')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Questions</button><button onclick="adminGo('full')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Full tests</button><button onclick="adminGo('import')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Import PDF</button></nav>
       <div class="p-5 space-y-3 overflow-y-auto">
         <div class="grid grid-cols-2 gap-3 text-center">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div id="adminTotal" class="font-extrabold text-xl text-slate-900">0</div><div class="text-xs text-slate-500">Accounts</div></div>
@@ -1009,7 +1035,7 @@
           </div>
         </div>
 
-        <button id="adminOpenBtn" onclick="openAdmin()" class="hidden w-full py-2.5 px-4 rounded-xl bg-bluebook-blue text-white font-bold text-sm">Admin dashboard</button>
+        <button id="adminOpenBtn" onclick="openAdmin()" class="hidden w-full py-2.5 px-4 rounded-xl bg-bluebook-blue text-white font-bold text-sm">Admin page</button>
         <button id="bankOpenBtn" onclick="openBank()" class="hidden w-full py-2.5 px-4 rounded-xl bg-bluebook-navy text-white font-bold text-sm">Question Bank</button>
 
         <div class="flex items-center justify-between gap-2 pt-2">
@@ -3083,7 +3109,7 @@
         closeAuthModal();
         return;
       }
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return; if (['pracModal', 'bankModal', 'adminModal'].some(id => !document.getElementById(id).classList.contains('hidden'))) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return; if (['pracModal', 'bankModal', 'adminModal', 'examModal'].some(id => !document.getElementById(id).classList.contains('hidden'))) return;
       if (appState.activeTab === 'practice') {
         if (e.code === 'ArrowRight') navigatePractice(1);
         else if (e.code === 'ArrowLeft') navigatePractice(-1);
@@ -3501,7 +3527,7 @@
           }
         }
 
-        window.showBankList = () => { show($('bankEditView'), false); show($('bankTestView'), false); show($('bankListView'), true); window.renderBank(); };
+        window.showBankList = () => { showView('bankListView'); window.renderBank(); };
 
         window.renderBank = function() {
           const q = $('bfSearch').value.trim().toLowerCase();
@@ -3510,12 +3536,18 @@
             && `${x.prompt} ${x.passage} ${x.domain} ${x.skill}`.toLowerCase().includes(q));
           $('bankList').textContent = '';
           say(`${rows.length} of ${bank.length} questions`);
+          shown = rows.map(x => x.id);
           rows.forEach(x => {
             const b = document.createElement('button');
-            b.className = 'w-full text-left p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900';
-            b.textContent = `[${x.status}] ${x.domain} (${x.difficulty}): ${String(x.prompt).replace(/<[^>]*>/g, ' ').slice(0, 90)}`;
+            b.className = 'flex-1 text-left p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900';
+            b.textContent = `[${x.status}]${x.pool === 'test' ? ' [test only]' : ''} ${x.domain} (${x.difficulty}): ${String(x.prompt).replace(/<[^>]*>/g, ' ').slice(0, 120)}`;
             b.onclick = () => window.editQuestion(x.id);
+            const box = document.createElement('input');
+            box.type = 'checkbox'; box.checked = picked.has(x.id); box.setAttribute?.('aria-label', 'Select question');
+            box.onchange = () => { box.checked ? picked.add(x.id) : picked.delete(x.id); };
             const li = document.createElement('li');
+            li.className = 'flex items-center gap-2';
+            li.appendChild(box);
             li.appendChild(b);
             $('bankList').appendChild(li);
           });
@@ -3557,6 +3589,7 @@
           $('qSkill').value = x.skill || '';
           $('qDifficulty').value = x.difficulty || 'medium';
           $('qType').value = x.type || 'mc';
+          $('qPool').value = x.pool || 'practice';
           $('qPassage').value = x.passage || '';
           $('qPrompt').value = x.prompt || '';
           [...'ABCD'].forEach((c, i) => { $('qChoice' + c).value = x.choices?.[i] || ''; });
@@ -3565,8 +3598,7 @@
           window.toggleType();
           show($('qPreview'), false);
           show($('qArchive'), !!id);
-          show($('bankListView'), false);
-          show($('bankEditView'), true);
+          showView('bankEditView');
           say(id ? `Editing (${x.status})` : 'New question');
         };
 
@@ -3574,7 +3606,7 @@
           const mc = $('qType').value === 'mc';
           const v = (id) => $(id).value.trim();
           return {
-            question: { section: v('qSection'), domain: v('qDomain'), skill: v('qSkill'), difficulty: v('qDifficulty'),
+            question: { section: v('qSection'), domain: v('qDomain'), skill: v('qSkill'), difficulty: v('qDifficulty'), pool: v('qPool'),
               type: v('qType'), passage: v('qPassage'), prompt: v('qPrompt'),
               choices: mc ? [...'ABCD'].map(c => v('qChoice' + c)) : [] },
             key: { answer: mc ? v('qAnswer').toUpperCase() : v('qAnswer'), explanation: v('qExplanation') }
@@ -3646,9 +3678,9 @@
         window.showTests = async function() {
           say('Loading tests…');
           try {
-            tests = (await getDocs(collection(db, 'tests'))).docs.map(d => ({ ...d.data(), id: d.id }));
+            tests = (await getDocs(collection(db, 'tests'))).docs.map(d => ({ ...d.data(), id: d.id })).filter(t => !t.modules);
           } catch (err) { return say('Could not load tests. Check the Firestore rules.'); }
-          show($('bankListView'), false); show($('bankTestView'), true);
+          showView('bankTestView');
           options('tPick', [['', 'New test'], ...tests.map(t => [t.id, `${t.title} (${t.status})`])]);
           window.pickTest();
         };
@@ -3685,43 +3717,78 @@
         function resetPractice() { pool = []; published = []; liveTests = []; done = {}; $('pBody').textContent = ''; window.closePractice(); }
         window.setAuto = () => { localStorage.setItem(AUTO, $('pAuto').checked ? '1' : ''); renderPractice(); };
 
-        window.openPractice = async function() {
-          if (!currentAuthUser) { showToast('Sign in to practise'); return openAuthModal(); }
+        let mode = 'set';
+        async function loadPublished() {
           const uid = currentAuthUser.uid;
+          const get = async (name) => (await getDocs(query(collection(db, name), where('status', '==', 'published')))).docs.map(d => ({ ...d.data(), id: d.id }));
+          const [q, t] = await Promise.all([get('questions'), get('tests')]);
+          if (currentAuthUser?.uid !== uid) return false;
+          published = q; liveTests = t.filter(x => !x.modules); fullTests = t.filter(x => x.modules);
+          return true;
+        }
+        window.openPractice = async function(kind) {
+          if (!currentAuthUser) { showToast('Sign in to practise'); return openAuthModal(); }
+          mode = kind === 'bank' ? 'bank' : 'set';
           $('pracModal').classList.remove('hidden'); $('pracModal').classList.add('flex');
+          $('pTitle').textContent = mode === 'bank' ? 'Question Bank' : 'Practice';
+          show($('pSetRow'), mode === 'set');
           $('pAuto').checked = !!localStorage.getItem(AUTO);
-          $('pStatus').textContent = 'Loading…';
+          $('pBody').textContent = ''; $('pStatus').textContent = 'Loading…';
           try {
-            const get = async (name) => (await getDocs(query(collection(db, name), where('status', '==', 'published')))).docs.map(d => ({ ...d.data(), id: d.id }));
-            const [q, t] = await Promise.all([get('questions'), get('tests')]);
-            if (currentAuthUser?.uid !== uid) return;
-            published = q; liveTests = t;
+            if (!await loadPublished()) return;
           } catch (err) {
             $('pStatus').textContent = 'Could not load questions. Please try again later.';
             return;
           }
-          options('pTest', [['', 'All questions'], ...liveTests.map(t => [t.id, t.title])]);
+          options('pTest', [['', 'All sets'], ...liveTests.map(t => [t.id, t.title])]);
           options('pSection', [['', 'All subjects'], ['rw', 'Reading and Writing'], ['math', 'Math']]);
           options('pDomain', [['', 'All domains'], ...[...DOMAINS.rw, ...DOMAINS.math].map(d => [d, d])]);
           options('pDifficulty', [['', 'All levels'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']]);
+          $('pCount').value = '10';
           window.startPractice();
+        };
+        window.openTests = async function() {
+          if (!currentAuthUser) { showToast('Sign in to take a test'); return openAuthModal(); }
+          try {
+            if (await loadPublished()) window.openExam();
+          } catch (err) { showToast('Could not load tests. Please try again.'); }
         };
         window.startPractice = function() {
           const test = liveTests.find(t => t.id === $('pTest').value);
           const list = test ? test.questionIds.map(id => published.find(q => q.id === id)).filter(Boolean) : published;
-          pool = list.filter(q => (!$('pSection').value || q.section === $('pSection').value)
+          pool = list.filter(q => q.pool !== 'test' && (!$('pSection').value || q.section === $('pSection').value)
             && (!$('pDomain').value || q.domain === $('pDomain').value)
             && (!$('pDifficulty').value || q.difficulty === $('pDifficulty').value));
-          at = 0; renderPractice();
+          const count = Number($('pCount').value);
+          if (mode === 'set') {
+            for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+            if (count) pool = pool.slice(0, count);
+          }
+          at = mode === 'bank' ? -1 : 0; renderPractice();
         };
         window.stepPractice = (n) => { at = Math.max(0, Math.min(pool.length - 1, at + n)); renderPractice(); };
 
         function renderPractice() {
           const q = pool[at], body = $('pBody');
           body.textContent = '';
+          if (mode === 'bank' && at < 0) {
+            $('pStatus').textContent = `${pool.length} questions`;
+            pool.forEach((x, n) => {
+              const b = node('button', 'w-full text-left p-3 rounded-xl border border-slate-200 text-sm');
+              b.textContent = `${n + 1}. ${x.domain} (${x.difficulty}): ${String(x.prompt).replace(/<[^>]*>/g, ' ').slice(0, 90)}`;
+              b.onclick = () => { at = n; renderPractice(); };
+              body.appendChild(b);
+            });
+            return;
+          }
           $('pStatus').textContent = q ? `Question ${at + 1} of ${pool.length}: ${q.domain}, ${q.difficulty}` : 'No questions match yet.';
           if (!q) return;
           const s = done[q.id] || (done[q.id] = { answer: '', key: null });
+          if (mode === 'bank') {
+            const back = node('button', 'text-sm font-bold underline'); back.textContent = 'Back to list';
+            back.onclick = () => { at = -1; renderPractice(); };
+            body.appendChild(back);
+          }
           if (q.passage) body.appendChild(node('div', 'p-4 rounded-2xl bg-slate-50 border border-slate-200', q.passage));
           body.appendChild(node('div', 'font-bold', q.prompt));
           if (q.type === 'mc') q.choices.forEach((c, i) => {
@@ -3771,12 +3838,355 @@
         }
         // PRACTICE END
 
+        // ADMIN TOOLS START
+        const VIEWS = ['bankListView', 'bankTestView', 'bankEditView', 'bankImportView', 'bankFullView'];
+        const showView = (id) => VIEWS.forEach(v => show($(v), v === id));
+        const picked = new Set();
+        let shown = [];
+        window.selectShown = () => { shown.forEach(id => picked.add(id)); window.renderBank(); };
+        const complete = (q, k) => q.skill && k?.answer && k.explanation && (q.type !== 'mc' || (q.choices.every(c => c) && /^[ABCD]$/.test(k.answer)));
+
+        window.bulk = async function(action) {
+          if (!isEditor() || bankBusy) return;
+          const rows = bank.filter(x => picked.has(x.id));
+          if (!rows.length) return say('Tick some questions first.');
+          if (action === 'delete' && !confirm(`Permanently delete up to ${rows.length} questions? Published ones are skipped.`)) return;
+          bankBusy = true;
+          say('Working…');
+          let done = 0;
+          try {
+            for (const x of rows) {
+              const ref = doc(db, 'questions', x.id), batch = writeBatch(db);
+              if (action === 'delete') {
+                if (x.status === 'published') continue;
+                batch.delete(ref); batch.delete(doc(db, 'answerKeys', x.id));
+              } else {
+                if (action === 'published' && !complete(x, (await getDoc(doc(db, 'answerKeys', x.id))).data())) continue;
+                batch.update(ref, { status: action, updatedBy: currentAuthUser.uid, updatedAt: serverTimestamp() });
+              }
+              await batch.commit();
+              done++;
+            }
+            showToast(`${done} done, ${rows.length - done} skipped`);
+          } catch (err) {
+            console.warn('Bulk action failed:', err);
+            showToast(`Stopped after ${done}. Check the Firestore rules.`);
+          }
+          picked.clear(); bankBusy = false;
+          await loadBank();
+        };
+
+        window.adminGo = async function(tab) {
+          window.closeAdmin(); window.closeBank();
+          if (tab === 'accounts') return window.openAdmin();
+          await window.openBank();
+          if (tab === 'questions') window.showBankList();
+          if (tab === 'import') {
+            showView('bankImportView');
+            options('impDomain', [...DOMAINS.rw, ...DOMAINS.math].map(d => [d, d]));
+            say('Import from PDF');
+          }
+          if (tab === 'full') await showFull();
+        };
+
+        let parsed = [];
+        window.clearImport = () => { parsed = []; $('impPreview').textContent = ''; };
+        window.readPdf = async function() {
+          const file = $('impFile').files[0];
+          if (!file) return;
+          window.clearImport();
+          say('Reading PDF…');
+          try {
+            const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/build/';
+            const pdfjs = await import(base + 'pdf.min.mjs');
+            pdfjs.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
+            const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+            let text = '', ocr = null;
+            for (let n = 1; n <= pdf.numPages; n++) {
+              const c = await (await pdf.getPage(n)).getTextContent();
+              let page = c.items.map(i => i.str + (i.hasEOL ? '\n' : '')).join('');
+              if (page.trim().length < 20) {
+                say(`Reading scanned page ${n} of ${pdf.numPages}. This takes a while…`);
+                ocr ||= await startOcr();
+                const pg = await pdf.getPage(n), viewport = pg.getViewport({ scale: 2 });
+                const canvas = document.createElement('canvas');
+                canvas.width = viewport.width; canvas.height = viewport.height;
+                await pg.render({ canvasContext: canvas.getContext('2d'), canvas, viewport }).promise;
+                page = (await ocr.recognize(canvas)).data.text;
+              }
+              text += page + '\n';
+            }
+            await ocr?.terminate();
+            $('impText').value = text.trim();
+            say(text.trim() ? 'Check the text, then press Check questions.' : 'No text could be read from this PDF.');
+          } catch (err) {
+            console.warn('PDF read failed:', err);
+            say('Could not read this PDF.');
+          }
+        };
+
+        async function startOcr() {
+          if (!window.Tesseract) await new Promise((ok, fail) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+            s.onload = ok; s.onerror = fail;
+            document.head.appendChild(s);
+          });
+          return window.Tesseract.createWorker('eng');
+        }
+        function parseQuestions(text) {
+          return text.split(/^\s*(?:Question\s+)?\d{1,3}[.)]\s+/m).slice(1).map(block => {
+            const [body, rest = ''] = block.split(/^\s*Answer\s*:\s*/mi);
+            const [answer, explanation = ''] = rest.split(/^\s*Explanation\s*:\s*/mi);
+            const parts = body.split(/^\s*\(?([A-D])[.)]\s+/m);
+            const choices = [];
+            for (let i = 1; i < parts.length; i += 2) choices.push(parts[i + 1].trim());
+            let stem = parts[0].trim(), passage = '';
+            const m = stem.match(/^Passage\s*:\s*([\s\S]*?)\n\s*(?:Question\s*:\s*|\n)([\s\S]*)$/i);
+            if (m) { passage = m[1].trim(); stem = m[2].trim(); }
+            const type = choices.length ? 'mc' : 'spr';
+            const key = { answer: type === 'mc' ? answer.trim().charAt(0).toUpperCase() : answer.trim(), explanation: explanation.trim() };
+            const problem = !stem ? 'no question text' : type === 'mc' && choices.length !== 4 ? 'needs choices A to D' : !key.answer ? 'no answer' : '';
+            return { passage, prompt: stem, type, choices, key, problem };
+          });
+        }
+        const same = (q) => `${q.passage} ${q.prompt}`.replace(/\s+/g, ' ').trim().toLowerCase();
+        const safe = (t) => t.replace(/</g, '&lt;');
+
+        window.checkImport = function() {
+          const seen = new Set(bank.map(same));
+          parsed = parseQuestions($('impText').value).map(q => {
+            q.passage = safe(q.passage); q.prompt = safe(q.prompt); q.choices = q.choices.map(safe); q.key.explanation = safe(q.key.explanation);
+            if (!q.problem && seen.has(same(q))) q.problem = 'duplicate';
+            seen.add(same(q));
+            return q;
+          });
+          $('impPreview').textContent = parsed.map((q, i) => `${i + 1}. ${q.problem ? 'SKIP (' + q.problem + ')' : 'OK, answer ' + q.key.answer}: ${q.prompt.slice(0, 80)}`).join('\n');
+          say(`${parsed.filter(q => !q.problem).length} of ${parsed.length} ready to save`);
+        };
+
+        window.saveImport = async function() {
+          const good = parsed.filter(q => !q.problem);
+          if (!isEditor() || bankBusy) return;
+          if (!good.length) return say('Press Check questions first. Nothing is ready to save.');
+          const domain = $('impDomain').value;
+          if (!confirm(`Save ${good.length} new drafts under ${domain}?`)) return;
+          bankBusy = true;
+          let n = 0;
+          try {
+            for (const { key, problem, ...q } of good) {
+              const ref = doc(collection(db, 'questions')), batch = writeBatch(db);
+              batch.set(ref, { ...q, domain, section: DOMAINS.math.includes(domain) ? 'math' : 'rw', skill: $('impSkill').value.trim(),
+                difficulty: $('impDifficulty').value, pool: $('impPool').value, status: 'draft', updatedBy: currentAuthUser.uid, updatedAt: serverTimestamp() });
+              batch.set(doc(db, 'answerKeys', ref.id), key);
+              say(`Saving ${n + 1} of ${good.length}…`);
+              await batch.commit();
+              n++;
+            }
+            window.clearImport(); $('impText').value = '';
+            showToast(`${n} drafts saved`);
+            await loadBank();
+          } catch (err) {
+            console.warn('Import failed:', err);
+            say(`Saved ${n} before an error. Check questions again to skip those.`);
+            bank = (await getDocs(collection(db, 'questions'))).docs.map(d => ({ ...d.data(), id: d.id }));
+            window.clearImport();
+          } finally { bankBusy = false; }
+        };
+
+        // Digital SAT module layout: section and default minutes
+        const MODULES = [['Reading and Writing, Module 1', 'rw', 32], ['Reading and Writing, Module 2', 'rw', 32], ['Math, Module 1', 'math', 35], ['Math, Module 2', 'math', 35]];
+        let fulls = [];
+        async function showFull() {
+          try {
+            fulls = (await getDocs(collection(db, 'tests'))).docs.map(d => ({ ...d.data(), id: d.id })).filter(t => t.modules);
+          } catch (err) { return say('Could not load tests.'); }
+          showView('bankFullView');
+          options('fPick', [['', 'New full test'], ...fulls.map(t => [t.id, `${t.title} (${t.status})`])]);
+          window.pickFull();
+        }
+        window.pickFull = function() {
+          const t = fulls.find(x => x.id === $('fPick').value);
+          $('fTitle').value = t?.title || '';
+          $('ptEasy').value = t?.points?.easy || 30; $('ptMedium').value = t?.points?.medium || 20; $('ptHard').value = t?.points?.hard || 10;
+          $('fModules').textContent = '';
+          MODULES.forEach(([name, section, minutes], i) => {
+            const old = t?.modules.find(m => m.name === name);
+            const boxEl = node('fieldset', 'p-3 rounded-xl border border-slate-200 space-y-1 max-h-72 overflow-y-auto text-sm text-slate-900');
+            boxEl.appendChild(node('b', 'block', name));
+            const time = node('input', 'w-24 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-900');
+            time.type = 'number'; time.min = 1; time.id = 'fMin' + i; time.value = old?.minutes || minutes;
+            boxEl.appendChild(time); boxEl.appendChild(node('span', '', ' minutes'));
+            bank.filter(q => q.section === section && q.status !== 'archived').forEach(q => {
+              const label = node('label', 'flex gap-2'), box = node('input', 'fq' + i), text = node('span', '');
+              box.type = 'checkbox'; box.value = q.id; box.checked = !!old?.ids.includes(q.id);
+              text.textContent = `[${q.status}] ${String(q.prompt).replace(/<[^>]*>/g, ' ').slice(0, 60)}`;
+              label.appendChild(box); label.appendChild(text); boxEl.appendChild(label);
+            });
+            $('fModules').appendChild(boxEl);
+          });
+          say('Tick questions for each module. Empty modules are left out.');
+        };
+        window.saveFull = async function(status) {
+          if (!isEditor()) return;
+          const title = $('fTitle').value.trim();
+          const modules = MODULES.map(([name], i) => ({ name, minutes: Number($('fMin' + i).value),
+            ids: [...document.querySelectorAll(`.fq${i}:checked`)].map(x => x.value) })).filter(m => m.ids.length);
+          const ids = modules.flatMap(m => m.ids);
+          if (!title || !ids.length || modules.some(m => !(m.minutes > 0))) return say('Add a name, a time and at least one question.');
+          if (new Set(ids).size !== ids.length) return say('A question is in two modules. Use each once.');
+          if (status === 'published' && ids.some(id => bank.find(q => q.id === id)?.status !== 'published')) return say('Publish every chosen question first.');
+          const ref = $('fPick').value ? doc(db, 'tests', $('fPick').value) : doc(collection(db, 'tests'));
+          try {
+            await setDoc(ref, { title, modules, points: { easy: +$('ptEasy').value || 30, medium: +$('ptMedium').value || 20, hard: +$('ptHard').value || 10 }, questionIds: ids, status, updatedAt: serverTimestamp() });
+            await showFull();
+            showToast(status === 'published' ? 'Full test published' : 'Draft saved');
+          } catch (err) { say('Not saved. Check the Firestore rules.'); }
+        };
+        // ADMIN TOOLS END
+
+        // EXAM START
+        let fullTests = [], exam = null, tick = null;
+        const examKey = () => `sat_exam_${currentAuthUser.uid}`;
+        const keep = () => localStorage.setItem(examKey(), JSON.stringify(exam));
+        window.closeExam = () => { clearInterval(tick); $('examModal').classList.add('hidden'); $('examModal').classList.remove('flex'); };
+        function resetExam() { exam = null; fullTests = []; $('exBody').textContent = ''; window.closeExam(); }
+        function button(text, onclick, cls = 'py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900') {
+          const el = node('button', cls); el.textContent = text; el.onclick = onclick; return el;
+        }
+        window.openExam = function() {
+          window.closePractice();
+          $('examModal').classList.remove('hidden'); $('examModal').classList.add('flex');
+          try { exam = JSON.parse(localStorage.getItem(examKey())); } catch (e) { exam = null; }
+          if (exam && fullTests.some(t => t.id === exam.id)) return renderExam();
+          exam = null;
+          $('exTitle').textContent = 'Timed full tests'; $('exTime').textContent = '';
+          const body = $('exBody'); body.textContent = '';
+          if (!fullTests.length) body.appendChild(node('p', '', 'No full tests are published yet.'));
+          fullTests.forEach(t => body.appendChild(button(`${t.title}: ${t.modules.length} modules, ${t.modules.reduce((a, m) => a + m.minutes, 0)} minutes`, () => {
+            exam = { id: t.id, m: 0, i: 0, answers: {}, ends: 0, flags: {}, out: {} }; keep(); renderExam();
+          })));
+        };
+        function nextModule() { exam.m++; exam.i = 0; exam.ends = 0; exam.review = false; keep(); renderExam(); }
+        function renderExam() {
+          clearInterval(tick);
+          const t = fullTests.find(x => x.id === exam.id), body = $('exBody');
+          body.textContent = ''; $('exTime').textContent = '';
+          $('exTitle').textContent = t.title;
+          const mod = t.modules[exam.m];
+          if (!mod) return finishExam(t);
+          if (!exam.ends) {
+            body.appendChild(node('p', 'font-bold', `${mod.name}: ${mod.ids.length} questions, ${mod.minutes} minutes. The timer starts when you press Start.`));
+            body.appendChild(button('Start module', () => { exam.ends = Date.now() + mod.minutes * 60000; keep(); renderExam(); }));
+            return;
+          }
+          exam.flags ||= {}; exam.out ||= {};
+          const clock = () => {
+            const left = Math.max(0, Math.ceil((exam.ends - Date.now()) / 1000));
+            $('exTime').textContent = exam.hideTime && left > 300 ? '' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+            if (!left) nextModule();
+          };
+          if (Date.now() >= exam.ends) return nextModule();
+          clock(); tick = setInterval(clock, 1000);
+          const qs = mod.ids.map(id => published.find(q => q.id === id)).filter(Boolean), q = qs[exam.i];
+          if (!q) return nextModule();
+          const go = (n) => { exam.i = n; exam.review = false; keep(); renderExam(); };
+          const review = () => { exam.review = true; keep(); renderExam(); };
+          const top = node('div', 'flex justify-between border-b border-slate-200 pb-2');
+          top.appendChild(node('b', '', mod.name));
+          top.appendChild(button(exam.hideTime ? 'Show timer' : 'Hide timer', () => { exam.hideTime = !exam.hideTime; keep(); renderExam(); }));
+          body.appendChild(top);
+          if (exam.review) {
+            body.appendChild(node('h4', 'font-extrabold', 'Check your work. ? means marked for review.'));
+            const grid = node('div', 'flex flex-wrap gap-2');
+            qs.forEach((x, n) => grid.appendChild(button(`${n + 1}${exam.flags[x.id] ? ' ?' : ''}`, () => go(n),
+              `w-12 h-10 rounded-lg font-bold border-2 ${exam.answers[x.id] ? 'border-bluebook-blue bg-slate-200' : 'border-dashed border-slate-400'}`)));
+            body.appendChild(grid);
+            body.appendChild(button('Submit module', () => { if (confirm('Submit this module? You cannot come back to it.')) nextModule(); }, 'py-2 px-4 rounded-xl font-bold bg-bluebook-blue text-white'));
+            return;
+          }
+          const cols = node('div', q.passage ? 'grid md:grid-cols-2 gap-5' : 'max-w-2xl mx-auto');
+          if (q.passage) cols.appendChild(node('div', 'md:border-r border-slate-200 md:pr-5 md:max-h-[60vh] overflow-y-auto', q.passage));
+          const side = node('div', 'space-y-3');
+          const head = node('div', 'flex justify-between bg-slate-100 p-2 rounded-lg');
+          head.appendChild(node('b', '', String(exam.i + 1)));
+          head.appendChild(button(exam.flags[q.id] ? 'Marked for review' : 'Mark for review', () => { exam.flags[q.id] = !exam.flags[q.id]; keep(); renderExam(); }, 'text-sm font-bold'));
+          side.appendChild(head);
+          side.appendChild(node('div', '', q.prompt));
+          if (q.type === 'mc') q.choices.forEach((c, n) => {
+            const letter = 'ABCD'[n], gone = exam.out[q.id + letter], line = node('div', 'flex gap-2 items-center');
+            const el = node('button', `flex-1 flex gap-3 text-left p-3 rounded-xl border-2 ${exam.answers[q.id] === letter ? 'border-bluebook-blue' : 'border-slate-300'} ${gone ? 'opacity-40 line-through' : ''}`);
+            el.appendChild(node('b', '', letter)); el.appendChild(node('span', '', c));
+            el.onclick = () => { if (Date.now() < exam.ends) { exam.answers[q.id] = letter; delete exam.out[q.id + letter]; } keep(); renderExam(); };
+            line.appendChild(el);
+            line.appendChild(button(gone ? 'Undo' : 'Cross out', () => { exam.out[q.id + letter] = !gone; if (!gone && exam.answers[q.id] === letter) delete exam.answers[q.id]; keep(); renderExam(); }, 'text-xs underline'));
+            side.appendChild(line);
+          });
+          else {
+            const input = node('input', 'w-full px-3 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 text-slate-900');
+            input.placeholder = 'Type your answer'; input.maxLength = 100; input.value = exam.answers[q.id] || '';
+            input.oninput = () => { if (Date.now() < exam.ends) { exam.answers[q.id] = input.value; keep(); } };
+            side.appendChild(input);
+          }
+          cols.appendChild(side);
+          body.appendChild(cols);
+          const row = node('div', 'flex justify-between items-center gap-2 border-t border-slate-200 pt-3');
+          row.appendChild(button('Back', () => go(Math.max(0, exam.i - 1))));
+          row.appendChild(button(`Question ${exam.i + 1} of ${qs.length}`, review, 'py-2 px-4 rounded-lg font-bold bg-slate-900 text-white'));
+          row.appendChild(button('Next', () => exam.i < qs.length - 1 ? go(exam.i + 1) : review(), 'py-2 px-5 rounded-full font-bold bg-bluebook-blue text-white'));
+          body.appendChild(row);
+        }
+        async function finishExam(t) {
+          const body = $('exBody'), uid = currentAuthUser.uid, mine = exam;
+          body.appendChild(node('p', '', 'Scoring…'));
+          try {
+            const qs = t.modules.flatMap(m => m.ids).map(id => published.find(q => q.id === id)).filter(Boolean);
+            const results = await Promise.all(qs.map(async q => {
+              const answer = mine.answers[q.id] || '';
+              await setDoc(doc(db, 'attempts', uid, 'answers', q.id), { answer, at: serverTimestamp() });
+              const key = (await getDoc(doc(db, 'answerKeys', q.id))).data();
+              const clean = (v) => String(v).trim().toLowerCase();
+              return { q, key, answer, right: key.answer.split(',').map(clean).includes(clean(answer)) };
+            }));
+            if (exam !== mine) return;
+            body.textContent = '';
+            const pts = t.points || { easy: 30, medium: 20, hard: 10 };
+            // Practice score: 200 + 600 x (points earned / points possible), to the nearest 10
+            const score = (s) => {
+              const r = results.filter(x => x.q.section === s);
+              if (!r.length) return 'not tested';
+              const sum = (list) => list.reduce((a, x) => a + (pts[x.q.difficulty] || pts.medium), 0);
+              return `${Math.round((200 + 600 * sum(r.filter(x => x.right)) / sum(r)) / 10) * 10} (${r.filter(x => x.right).length} of ${r.length} correct)`;
+            };
+            body.appendChild(node('h4', 'font-extrabold text-lg', `Reading and Writing: ${score('rw')}. Math: ${score('math')}.`));
+            body.appendChild(node('p', 'text-sm', 'Practice score from this site’s points. It is not an official or predicted SAT score.'));
+            results.forEach((r, n) => {
+              const d = node('details', 'p-3 rounded-xl border border-slate-200');
+              d.appendChild(node('summary', `font-bold ${r.right ? 'text-emerald-700' : 'text-rose-600'}`, `${n + 1}. ${r.right ? 'Correct' : 'Incorrect'} (${r.q.domain})`));
+              if (r.q.passage) d.appendChild(node('div', 'my-2', r.q.passage));
+              d.appendChild(node('div', 'my-2', r.q.prompt));
+              r.q.choices.forEach((c, i) => d.appendChild(node('div', '', `${'ABCD'[i]}. ${c}`)));
+              const yours = node('div', 'my-2 font-bold'); yours.textContent = `Your answer: ${r.answer || 'none'}. Correct: ${r.key.answer}`;
+              d.appendChild(yours); d.appendChild(node('div', '', r.key.explanation));
+              body.appendChild(d);
+            });
+            localStorage.removeItem(examKey());
+          } catch (err) {
+            console.warn('Scoring failed:', err);
+            body.textContent = '';
+            body.appendChild(node('p', '', 'Could not score yet. Your answers are saved on this device.'));
+            body.appendChild(button('Try again', renderExam));
+          }
+        }
+        // EXAM END
+
         async function loadRole(user) {
           const el = document.getElementById('profileRole');
           window.currentRole = 'student';
           resetAdmin();
           resetBank();
           resetPractice();
+          resetExam();
           el.textContent = '';
           el.classList.add('hidden');
           if (!user) return;
@@ -3788,7 +4198,7 @@
             el.textContent = `Role: ${ROLE_NAMES[role]}`;
             el.classList.remove('hidden');
             if (role === 'superAdmin') document.getElementById('adminOpenBtn').classList.remove('hidden');
-            if (isEditor()) show($('bankOpenBtn'), true);
+            if (isEditor() && role !== 'superAdmin') show($('bankOpenBtn'), true);
           } catch (err) {
             console.warn('Role check failed:', err);
           }
