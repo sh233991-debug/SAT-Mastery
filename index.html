@@ -296,7 +296,7 @@ body.signed-out #sideNav{display:none}
 </head>
 <body class="signed-out bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-blue-200">
 
-<nav id="sideNav" aria-label="Sections" class="bg-bluebook-navy text-white"><b class="hidden md:block px-3 py-2 text-lg">SAT Mastery</b><button onclick="goTo('home')">Home</button><button onclick="goTo('practice')">Vocab questions</button><button onclick="goTo('flashcards')">Flashcards</button><button onclick="goTo('roots')">Word roots</button><button onclick="goTo('sprint')">Sprint</button><button onclick="goTo('lab')">Lab</button><button onclick="goTo('bank')">Question Bank</button><button onclick="goTo('set')">Practice</button><button onclick="goTo('tests')">Tests</button><button onclick="goTo('mistakes')">Mistake Notebook</button><button onclick="goTo('progress')">My progress</button><button id="sideAdmin" class="hidden" onclick="goTo('admin')">Admin page</button></nav>
+<nav id="sideNav" aria-label="Sections" class="bg-bluebook-navy text-white"><b class="hidden md:block px-3 py-2 text-lg">SAT Mastery</b><button onclick="goTo('home')">Home</button><button onclick="goTo('practice')">Vocab questions</button><button onclick="goTo('flashcards')">Flashcards</button><button onclick="goTo('roots')">Word roots</button><button onclick="goTo('sprint')">Sprint</button><button onclick="goTo('lab')">Lab</button><button onclick="goTo('bank')">Question Bank</button><button onclick="goTo('set')">Practice</button><button onclick="goTo('tests')">Tests</button><button onclick="goTo('mistakes')">Mistake Notebook</button><button onclick="goTo('progress')">My progress</button><button onclick="goTo('classroom')">Classroom</button><button onclick="goTo('resources')">Resources</button><button id="sideAdmin" class="hidden" onclick="goTo('admin')">Admin page</button></nav>
   <div id="homeModal" class="fixed inset-x-0 top-0 bg-slate-100 z-40 hidden overflow-y-auto p-5"><div class="max-w-4xl mx-auto space-y-4">
     <h1 id="homeHello" class="text-2xl font-extrabold text-slate-900">Welcome</h1><p id="homeStats" class="text-slate-500"></p>
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"><button onclick="goTo('practice')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Vocab questions</b><span class="text-sm text-slate-500">Questions built from the word list</span></button><button onclick="goTo('flashcards')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Flashcards</b><span class="text-sm text-slate-500">Review words with cards</span></button><button onclick="goTo('bank')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Question Bank</b><span class="text-sm text-slate-500">Browse by domain and difficulty</span></button><button onclick="goTo('set')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Practice</b><span class="text-sm text-slate-500">Make a random set</span></button><button onclick="goTo('tests')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Tests</b><span class="text-sm text-slate-500">Timed four-module tests</span></button></div></div></div>
@@ -3652,6 +3652,8 @@ body.signed-out #sideNav{display:none}
         window.goTo = function(name) {
           window.closePractice(); window.closeExam(); window.closeBank(); window.closeAdmin(); hideHome(); hideProgress();
           if (name === 'home') return goHome();
+          if (name === 'resources') return openPanel('Study resources', [], () => drawResources().catch(classFail));
+          if (name === 'classroom') return openPanel('Classroom', [], () => drawClassroom().catch(classFail));
           if (name === 'mistakes') return openPanel('Mistake Notebook', ['mistakes'], drawMistakes);
           if (name === 'progress') return openPanel('My progress', ['history', 'results'], drawProgress);
           if (name === 'bank' || name === 'set') return window.openPractice(name);
@@ -4374,6 +4376,170 @@ body.signed-out #sideNav{display:none}
         }
         // PROGRESS END
 
+        // CLASS START
+        const me = () => currentAuthUser.uid;
+        const staff = () => ['tutor', 'superAdmin'].includes(window.currentRole);
+        const sections = [];
+        const classFail = (err) => { console.warn(err); panel().appendChild(line('Could not load. Check that the new Firestore rules are published.')); };
+        const inp = (label, type = 'text', value = '') => {
+          const el = node(type === 'area' ? 'textarea' : 'input', 'w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm');
+          if (type !== 'area') el.type = type;
+          el.placeholder = label; el.title = label; el.value = value;
+          return el;
+        };
+        const choose = (pairs, value) => {
+          const el = node('select', 'px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm');
+          pairs.forEach(([v, t]) => { const o = node('option', ''); o.value = v; o.textContent = t; el.appendChild(o); });
+          el.value = value;
+          return el;
+        };
+        const act = async (fn, redraw = true) => {
+          try { await fn(); showToast('Saved'); if (redraw) window.goTo('classroom'); }
+          catch (err) { console.warn(err); showToast('Not saved. Check your connection and permissions.'); }
+        };
+        const find = async (name, field) => (await getDocs(query(collection(db, name), where(field, '==', me())))).docs.map(d => ({ ...d.data(), id: d.id }));
+        const heading = (t) => panel().appendChild(node('h3', 'font-extrabold text-lg pt-2', t));
+
+        async function myStudents() {
+          if (window.currentRole === 'superAdmin') return (await getDocs(collection(db, 'profiles'))).docs.filter(d => d.id !== me()).map(d => ({ ...d.data(), id: d.id }));
+          const links = await find('links', 'tutorId');
+          return Promise.all(links.map(async l => ({ name: 'Student', ...(await getDoc(doc(db, 'profiles', l.id))).data(), id: l.id })));
+        }
+        // Super Admin only: set each person's role and tutor
+        async function drawPeople(people) {
+          const roles = {}, links = {};
+          (await getDocs(collection(db, 'roles'))).docs.forEach(d => { roles[d.id] = d.data().role; });
+          (await getDocs(collection(db, 'links'))).docs.forEach(d => { links[d.id] = d.data().tutorId; });
+          const tutors = [['', 'No tutor'], [me(), 'Me'], ...people.filter(p => roles[p.id] === 'tutor').map(p => [p.id, p.name || p.email])];
+          heading('People');
+          people.forEach(p => {
+            const box = card();
+            box.appendChild(line(`${p.name || ''} ${p.email || ''}`, 'font-bold text-sm'));
+            const role = choose([['student', 'Student'], ['tutor', 'Tutor'], ['contentEditor', 'Content Editor']], roles[p.id] || 'student');
+            const tutor = choose(tutors, links[p.id] || '');
+            role.onchange = () => act(() => setDoc(doc(db, 'roles', p.id), { role: role.value }));
+            tutor.onchange = () => act(() => setDoc(doc(db, 'links', p.id), { tutorId: tutor.value }), false);
+            box.appendChild(role); box.appendChild(tutor);
+            panel().appendChild(box);
+          });
+        }
+        async function studentProgress(id, box) {
+          try {
+            const rows = (await getDocs(collection(db, 'users', id, 'history'))).docs.map(d => d.data());
+            box.textContent = rows.length ? '' : 'No answered questions yet.';
+            [...new Set(rows.map(r => r.domain))].forEach(domain => {
+              const list = rows.filter(r => r.domain === domain);
+              box.appendChild(line(`${domain}: ${list.filter(r => r.correct).length} of ${list.length} correct`));
+            });
+          } catch (err) { box.textContent = 'Could not load progress.'; }
+        }
+        function assignmentCard(a, teaching) {
+          const box = card(), ref = doc(db, 'assignments', a.id);
+          box.appendChild(line(`${a.title} (${a.status})${a.due ? ', due ' + a.due : ''}`, 'font-bold'));
+          box.appendChild(line(`${teaching ? a.studentName + ': ' : ''}${a.instructions}`, 'text-sm'));
+          const field = inp(teaching ? 'Feedback' : 'Your answer or note', 'area', (teaching ? a.feedback : a.response) || '');
+          if (teaching) box.appendChild(line(`Response: ${a.response || 'none yet'}`, 'text-sm'));
+          else if (a.feedback) box.appendChild(line(`Feedback: ${a.feedback}`, 'text-sm font-bold'));
+          box.appendChild(field);
+          box.appendChild(button(teaching ? 'Save feedback' : 'Submit', () => act(() => setDoc(ref, teaching ? { feedback: field.value } : { response: field.value, status: 'submitted' }, { merge: true }))));
+          return box;
+        }
+        async function drawClassroom() {
+          if (staff()) {
+            const students = await myStudents();
+            if (window.currentRole === 'superAdmin') await drawPeople(students);
+            heading('New assignment');
+            const form = card();
+            if (students.length) {
+              const who = choose(students.map(s => [s.id, s.name || s.email]), students[0].id);
+              const title = inp('Title'), text = inp('Instructions', 'area'), due = inp('Deadline', 'date');
+              const out = node('div', 'text-sm');
+              [who, title, text, due].forEach(el => form.appendChild(el));
+              form.appendChild(button('Assign', () => title.value.trim() && act(() => setDoc(doc(collection(db, 'assignments')), {
+                studentId: who.value, studentName: students.find(s => s.id === who.value).name || '', tutorId: me(),
+                title: title.value.trim(), instructions: text.value, due: due.value, status: 'assigned' }))));
+              form.appendChild(button('Show student progress', () => studentProgress(who.value, out)));
+              form.appendChild(out);
+            } else form.appendChild(line('No students are assigned to you yet.'));
+            panel().appendChild(form);
+          }
+          for (const part of sections) await part();
+          heading('Assignments');
+          const rows = await find('assignments', staff() ? 'tutorId' : 'studentId');
+          rows.sort((a, b) => String(a.due || '9').localeCompare(String(b.due || '9'))).forEach(a => panel().appendChild(assignmentCard(a, staff())));
+          if (!rows.length) panel().appendChild(line('No assignments yet.'));
+        }
+        // CLASS END
+        sections.push(async () => {
+          if (staff()) return;
+          const ref = doc(db, 'goals', me());
+          const g = (await getDoc(ref)).data() || {};
+          heading('My goal');
+          const box = card();
+          const target = inp('Target score (400 to 1600)', 'number', g.target || ''), date = inp('Test date', 'date', g.testDate || ''), plan = inp('My weekly study plan', 'area', g.plan || '');
+          if (g.testDate) box.appendChild(line(`${Math.max(0, Math.ceil((new Date(g.testDate) - Date.now()) / 86400000))} days until your test`, 'font-bold'));
+          [target, date, plan].forEach(el => box.appendChild(el));
+          box.appendChild(button('Save goal', () => act(() => setDoc(ref, { target: Number(target.value) || 0, testDate: date.value, plan: plan.value }))));
+          panel().appendChild(box);
+        });
+        // SESSIONS START
+        sections.push(async () => {
+          heading('Tutoring sessions');
+          if (staff()) {
+            const students = await myStudents();
+            if (students.length) {
+              const form = card();
+              const who = choose(students.map(s => [s.id, s.name || s.email]), students[0].id), title = inp('Session objective'), when = inp('Date and time', 'datetime-local');
+              [who, title, when].forEach(el => form.appendChild(el));
+              form.appendChild(button('Schedule session', () => title.value.trim() && when.value && act(() => setDoc(doc(collection(db, 'sessions')),
+                { studentId: who.value, tutorId: me(), title: title.value.trim(), when: when.value, summary: '' }))));
+              panel().appendChild(form);
+            }
+          }
+          const rows = await find('sessions', staff() ? 'tutorId' : 'studentId');
+          rows.sort((a, b) => b.when.localeCompare(a.when));
+          for (const s of rows) {
+            const box = card(), ref = doc(db, 'sessions', s.id);
+            box.appendChild(line(`${s.title}, ${s.when.replace('T', ' ')}`, 'font-bold'));
+            if (staff()) {
+              const noteRef = doc(db, 'privateNotes', s.id);
+              let note = '';
+              try { note = (await getDoc(noteRef)).data()?.text || ''; } catch (err) { /* no note yet */ }
+              const when = inp('Date and time', 'datetime-local', s.when), summary = inp('Summary the student can see', 'area', s.summary), secret = inp('Private tutor notes', 'area', note);
+              [when, summary, secret].forEach(el => box.appendChild(el));
+              box.appendChild(button('Save session', () => act(async () => {
+                await setDoc(ref, { when: when.value || s.when, summary: summary.value }, { merge: true });
+                await setDoc(noteRef, { tutorId: me(), text: secret.value });
+              })));
+              box.appendChild(button('Cancel session', () => confirm('Cancel this session?') && act(() => writeBatch(db).delete(ref).commit())));
+            } else if (s.summary) box.appendChild(line(s.summary, 'text-sm'));
+            panel().appendChild(box);
+          }
+          if (!rows.length) panel().appendChild(line('No sessions yet.'));
+        });
+        async function drawResources() {
+          if (staff()) {
+            const form = card(), title = inp('Title'), url = inp('Link (https://…)', 'url');
+            const domain = choose([...DOMAINS.rw, ...DOMAINS.math].map(d => [d, d]), DOMAINS.rw[0]);
+            [title, url, domain].forEach(el => form.appendChild(el));
+            form.appendChild(button('Add link', async () => {
+              if (!title.value.trim() || !/^https:\/\//i.test(url.value)) return showToast('Add a title and an https link');
+              try { await setDoc(doc(collection(db, 'resources')), { title: title.value.trim(), url: url.value, domain: domain.value }); window.goTo('resources'); }
+              catch (err) { showToast('Not saved'); }
+            }));
+            panel().appendChild(form);
+          }
+          const rows = (await getDocs(collection(db, 'resources'))).docs.map(d => d.data());
+          rows.sort((a, b) => a.domain.localeCompare(b.domain)).forEach(r => {
+            if (!/^https:\/\//i.test(r.url)) return;
+            const box = card(), link = node('a', 'font-bold underline');
+            link.href = r.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = r.title;
+            box.appendChild(link); box.appendChild(line(r.domain, 'text-xs text-slate-500'));
+            panel().appendChild(box);
+          });
+          if (!rows.length) panel().appendChild(line('No resources yet.'));
+        }
+        // SESSIONS END
         async function loadRole(user) {
           const el = document.getElementById('profileRole');
           window.currentRole = 'student';
