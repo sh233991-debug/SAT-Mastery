@@ -3381,12 +3381,14 @@ html:not(.dark) .text-slate-400{color:#64748b}
           if (!db || !uid) return;
           try {
             const ref = doc(db, 'artifacts', appId, 'users', uid, 'progress', 'state');
+            const stamp = stateObj.updatedAt || 0;
             await setDoc(ref, {
               ...stateObj,
               email: auth.currentUser?.email || '',
               displayName: auth.currentUser?.displayName || '',
               syncedAt: Date.now()
-            }, { merge: true });
+            });
+            localStorage.setItem(syncedKey(uid), String(stamp));
             setSyncStatus('synced', 'Synced to Cloud');
           } catch (err) {
             console.warn('Cloud save failed:', err);
@@ -4383,7 +4385,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           }
         }
         const panel = () => $('pgBody');
-        const hideProgress = () => { show($('progressModal'), false); panel().textContent = ''; };
+        const hideProgress = () => { stopLive(); show($('progressModal'), false); panel().textContent = ''; };
         const card = () => node('div', 'p-4 rounded-2xl bg-white border border-slate-200 space-y-2');
         const line = (text, cls = '') => { const el = node('div', cls); el.textContent = text; return el; };
         const mine = async (name) => (await getDocs(collection(db, 'users', currentAuthUser.uid, name))).docs.map(d => ({ ...d.data(), id: d.id }));
@@ -4578,7 +4580,8 @@ html:not(.dark) .text-slate-400{color:#64748b}
           if (teaching) box.appendChild(line(`Response: ${a.response || 'none yet'}`, 'text-sm'));
           else if (a.feedback) box.appendChild(line(`Feedback: ${a.feedback}`, 'text-sm font-bold'));
           box.appendChild(field);
-          if (!teaching && a.testId) box.appendChild(button('Open the attached test', async () => {
+          if (a.testKind === 'vocab') box.appendChild(vocabList(Number(a.testId.split(':')[1]), teaching));
+          if (!teaching && a.testId && a.testKind !== 'vocab') box.appendChild(button('Open the attached test', async () => {
             if (a.testKind === 'full') return window.goTo('tests');
             await window.goTo('set');
             $('pTest').value = a.testId; $('pCount').value = '';
@@ -4596,7 +4599,8 @@ html:not(.dark) .text-slate-400{color:#64748b}
             if (students.length) {
               const who = choose([...students.map(s => [s.id, s.name || s.email]), ['*', 'All my students']], students[0].id);
               const tests = (await getDocs(query(collection(db, 'tests'), where('status', '==', 'published')))).docs.map(d => ({ ...d.data(), id: d.id }));
-              const attach = choose([['', 'No test attached'], ...tests.map(t => [t.id, t.title])], '');
+              const batches = [...new Set(VOCAB_DATA.map(w => w.batch))];
+              const attach = choose([['', 'Nothing attached'], ...tests.map(t => [t.id, t.title]), ...batches.map(n => ['batch:' + n, 'Vocabulary batch ' + n])], '');
               const title = inp('Title'), text = inp('Instructions', 'area'), due = inp('Deadline', 'date');
               const out = node('div', 'text-sm');
               [who, title, text, due, attach].forEach(el => form.appendChild(el));
@@ -4606,7 +4610,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
                 for (const s of students.filter(x => who.value === '*' || x.id === who.value)) {
                   await setDoc(doc(collection(db, 'assignments')), { studentId: s.id, studentName: s.name || '', tutorId: me(),
                     title: title.value.trim(), instructions: text.value, due: due.value, status: 'assigned',
-                    testId: test?.id || '', testKind: test ? (test.modules ? 'full' : 'set') : '' });
+                    testId: test?.id || (attach.value.startsWith('batch:') ? attach.value : ''), testKind: test ? (test.modules ? 'full' : 'set') : attach.value ? 'vocab' : '' });
                 }
               })));
               form.appendChild(button('Show student progress', () => who.value === '*' ? showToast('Choose one student') : studentProgress(who.value, out)));
@@ -4884,6 +4888,87 @@ html:not(.dark) .text-slate-400{color:#64748b}
           if (await window.saveQuestion('published')) await window.editQuestion();
         };
 
+        const syncedKey = (uid) => `${STORAGE_KEY}_synced_${uid}`;
+        // If this device has nothing unsent, take the cloud copy as it is, so removals stick.
+        // If it has unsent work, combine the two so nothing is lost.
+        function combine(cloud) {
+          const synced = Number(localStorage.getItem(syncedKey(currentAuthUser.uid)) ?? -1);
+          return cloud && (appState.updatedAt || 0) <= synced ? { ...freshState(), ...cloud } : mergeStates(appState, cloud);
+        }
+
+        function vocabList(batch, teaching) {
+          const words = VOCAB_DATA.filter(w => w.batch === batch), d = node('details', 'text-sm'), top = node('summary', 'font-bold');
+          const done = words.filter(w => appState.masteredIds.includes(w.id)).length;
+          top.textContent = `Vocabulary batch ${batch}: ${words.length} words${teaching ? '' : `, ${done} mastered`}`;
+          d.appendChild(top);
+          words.forEach(w => d.appendChild(line(`${w.word}: ${w.meaning}`, 'py-1')));
+          return d;
+        }
+
+        // LIVE START
+        let liveStops = [];
+        const stopLive = () => { liveStops.forEach(s => s()); liveStops = []; };
+        function liveView(box, data, ref, teaching) {
+          box.textContent = '';
+          if (!data?.prompt) return box.appendChild(line(teaching ? 'Nothing is on the board yet.' : 'Your tutor has not shared a question yet.', 'text-sm'));
+          if (data.passage) box.appendChild(node('div', '', data.passage));
+          box.appendChild(node('div', 'font-bold', data.prompt));
+          const send = async (answer) => { try { await setDoc(ref, { answer }, { merge: true }); } catch (err) { showToast('Answer not sent'); } };
+          data.choices.forEach((c, i) => {
+            const letter = 'ABCD'[i], b = node('button', `w-full flex gap-3 text-left p-3 rounded-xl border-2 ${data.answer === letter ? 'border-bluebook-blue' : 'border-slate-200'}`);
+            b.appendChild(node('b', '', letter)); b.appendChild(node('span', '', c));
+            if (data.answer === letter) b.appendChild(node('b', 'ml-auto text-sm', teaching ? 'Student chose' : 'Your choice'));
+            if (!teaching) b.onclick = () => send(letter);
+            box.appendChild(b);
+          });
+          if (!data.choices.length) {
+            if (teaching) box.appendChild(line(`Student answer: ${data.answer || 'waiting'}`, 'font-bold'));
+            else {
+              const input = inp('Type your answer, then press Enter', 'text', data.answer || '');
+              input.onkeydown = (e) => { if (e.key === 'Enter') send(input.value.slice(0, 100)); };
+              box.appendChild(input);
+            }
+          }
+          if (data.note) box.appendChild(line(`Tutor note: ${data.note}`, 'p-3 rounded-xl bg-amber-50 text-slate-900'));
+          if (data.correct) { box.appendChild(line(`Correct answer: ${data.correct}`, 'font-bold')); box.appendChild(node('div', '', data.explanation)); }
+        }
+        const watch = (ref, box, teaching) => liveStops.push(onSnapshot(ref,
+          (snap) => liveView(box, snap.data(), ref, teaching),
+          () => { box.textContent = 'The live board is unavailable. Check the latest rules are published.'; }));
+        sections.push(async () => {
+          stopLive();
+          heading('Live question board');
+          const outer = card();
+          panel().appendChild(outer);
+          const view = node('div', 'space-y-2');
+          if (!staff()) { outer.appendChild(view); return watch(doc(db, 'live', me()), view, false); }
+          const students = await myStudents();
+          const questions = (await getDocs(query(collection(db, 'questions'), where('status', '==', 'published')))).docs.map(d => ({ ...d.data(), id: d.id }));
+          if (!students.length || !questions.length) return outer.appendChild(line('You need an assigned student and a published question.'));
+          const who = choose(students.map(s => [s.id, s.name || s.email]), students[0].id);
+          const which = choose(questions.map(q => [q.id, `${q.domain}: ${String(q.prompt).replace(/<[^>]*>/g, ' ').slice(0, 50)}`]), questions[0].id);
+          const note = inp('Note or working to show the student', 'area');
+          const ref = () => doc(db, 'live', who.value);
+          const put = async (data, merge) => { try { await setDoc(ref(), data, { merge }); } catch (err) { showToast('Not sent. Check the latest rules.'); } };
+          [who, which, note].forEach(el => outer.appendChild(el));
+          outer.appendChild(button('Show question to student', () => {
+            const q = questions.find(x => x.id === which.value);
+            put({ tutorId: me(), questionId: q.id, passage: q.passage || '', prompt: q.prompt, choices: q.choices || [], answer: '', note: note.value, correct: '', explanation: '' }, false);
+          }));
+          outer.appendChild(button('Send note', () => put({ tutorId: me(), note: note.value }, true)));
+          outer.appendChild(button('Reveal answer', async () => {
+            try {
+              const id = (await getDoc(ref())).data()?.questionId;
+              const key = id && (await getDoc(doc(db, 'answerKeys', id))).data();
+              if (key) await put({ tutorId: me(), correct: key.answer, explanation: key.explanation || '' }, true);
+            } catch (err) { showToast('Could not reveal the answer'); }
+          }));
+          outer.appendChild(view);
+          const follow = () => { stopLive(); watch(ref(), view, true); };
+          who.onchange = follow; follow();
+        });
+        // LIVE END
+
         async function loadRole(user) {
           const el = document.getElementById('profileRole');
           window.currentRole = 'student';
@@ -4935,7 +5020,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           const stillCurrent = () => currentAuthUser && currentAuthUser.uid === user.uid;
           const connect = (cloudData) => {
             cloudReady = true;
-            appState = mergeStates(appState, cloudData);
+            appState = combine(cloudData);
             localStorage.setItem(getStorageKey(), JSON.stringify(appState));
             applyRestoredState();
             window.saveCloudProgress(user.uid, appState);
@@ -4961,7 +5046,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
             if (!docSnap.exists()) return;
             const remote = docSnap.data();
             if ((remote.updatedAt || 0) > (appState.updatedAt || 0)) {
-              appState = mergeStates(remote, appState);
+              appState = combine(remote);
               localStorage.setItem(getStorageKey(), JSON.stringify(appState));
               applyRestoredState();
             }
