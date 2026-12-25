@@ -277,6 +277,8 @@
     #timerCard input[type=number] { -moz-appearance: textfield; }
     #labBoxes > div > div > div { transition: width .6s cubic-bezier(.22, 1, .36, 1); }
   </style>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
+<style>.qhtml table{border-collapse:collapse;margin:8px 0}.qhtml th,.qhtml td{border:1px solid #94a3b8;padding:4px 10px}.qhtml img,.qhtml svg{max-width:100%;height:auto}.qhtml{overflow-x:auto}</style>
 </head>
 <body class="bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-blue-200">
 
@@ -352,7 +354,8 @@
           </svg>
         </button>
 
-        <button onclick="openAuthModal()"
+        <button onclick="openPractice()" class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-bluebook-blue text-white">Practice</button>
+<button onclick="openAuthModal()"
           class="px-3 py-1.5 rounded-xl bg-bluebook-navy hover:bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-xs transition-colors">
           <span id="accountAvatarBadge" class="w-5 h-5 rounded-full bg-white/20 text-white text-[11px] font-extrabold flex items-center justify-center">G</span>
           <span id="accountHeaderLabel" class="max-w-[110px] truncate">Sign In / Sync</span>
@@ -905,6 +908,18 @@
   <!-- ======================================================================= -->
   <!-- MODAL 2: AUTHENTICATION & CLOUD SYNC MODAL                              -->
   <!-- ======================================================================= -->
+  <div id="pracModal" class="fixed inset-0 bg-white z-50 hidden flex-col" role="dialog" aria-modal="true" aria-label="SAT practice">
+    <div class="bg-bluebook-navy text-white px-5 py-3 flex items-center justify-between"><h3 class="font-extrabold text-lg">SAT Question Bank</h3>
+      <button onclick="closePractice()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/10 text-white font-bold">✕</button></div>
+    <div class="flex-1 overflow-y-auto p-4"><div class="max-w-2xl mx-auto space-y-3 text-slate-900">
+      <div class="grid grid-cols-2 gap-2"><select id="pTest" aria-label="Test" onchange="startPractice()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select><select id="pSection" aria-label="Subject" onchange="startPractice()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select><select id="pDomain" aria-label="Domain" onchange="startPractice()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select><select id="pDifficulty" aria-label="Difficulty" onchange="startPractice()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select></div>
+      <label class="flex items-center gap-2 text-sm font-bold"><input id="pAuto" type="checkbox" onchange="setAuto()"> Show the answer as soon as I choose</label>
+      <div id="pStatus" role="status" class="text-sm font-bold text-slate-500"></div>
+      <div id="pBody" class="space-y-3"></div>
+      <div class="flex justify-between"><button  onclick="stepPractice(-1)" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Previous</button><button  onclick="stepPractice(1)" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Next</button></div>
+    </div></div>
+  </div>
+
   <div id="bankModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Question Bank">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="bg-bluebook-navy text-white px-5 py-4 flex items-center justify-between"><h3 class="font-extrabold text-lg">Question Bank</h3>
@@ -912,19 +927,25 @@
       <div class="p-5 overflow-y-auto">
         <div id="bankStatus" role="status" class="text-sm font-bold text-slate-500 mb-2"></div>
         <div id="bankListView" class="space-y-3">
-          <button onclick="editQuestion()" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">New question</button>
+          <button onclick="editQuestion()" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">New question</button> <button  onclick="showTests()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Tests</button>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="bfSection" aria-label="Filter by section" onchange="renderBank()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="">All sections</option><option value="rw">Reading and Writing</option><option value="math">Math</option></select><select id="bfStatus" aria-label="Filter by status" onchange="renderBank()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select><input id="bfSearch" type="search" oninput="renderBank()" placeholder="Search text, domain, skill" aria-label="Search" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></div>
           <ul id="bankList" class="space-y-2"></ul>
         </div>
-        <div id="bankEditView" class="hidden space-y-2">
+        <div id="bankTestView" class="hidden space-y-2">
+          <select id="tPick" aria-label="Choose a test" onchange="pickTest()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select>
+          <input id="tTitle" placeholder="Test name" aria-label="Test name" maxlength="100" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
+          <div id="tQuestions" class="space-y-1 max-h-64 overflow-y-auto"></div>
+          <div class="flex flex-wrap gap-2"><button  onclick="showBankList()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Back</button><button  onclick="saveTest('draft')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Save draft</button><button  onclick="saveTest('published')" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Publish test</button></div>
+        </div>
+        <div id="bankEditView" class="hidden space-y-2" oninput="refreshPreview()">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><select id="qSection" aria-label="Section" onchange="fillDomains()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="rw">Reading and Writing</option><option value="math">Math</option></select><select id="qDomain" aria-label="Domain" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select>
             <input id="qSkill" placeholder="Skill" aria-label="Skill" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><select id="qDifficulty" aria-label="Difficulty"  class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
           <select id="qType" aria-label="Question type" onchange="toggleType()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="mc">Multiple choice</option><option value="spr">Typed answer</option></select>
-          <textarea id="qPassage" rows="4" placeholder="Passage (optional)" aria-label="Passage (optional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><textarea id="qPrompt" rows="2" placeholder="Question" aria-label="Question" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea>
+          <textarea id="qPassage" rows="4" placeholder="Passage (optional). HTML, tables and SVG graphs work" aria-label="Passage (optional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><textarea id="qPrompt" rows="2" placeholder="Question" aria-label="Question" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea>
           <div id="qChoices" class="space-y-2"><textarea id="qChoiceA" rows="1" placeholder="Choice A" aria-label="Choice A" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><textarea id="qChoiceB" rows="1" placeholder="Choice B" aria-label="Choice B" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><textarea id="qChoiceC" rows="1" placeholder="Choice C" aria-label="Choice C" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><textarea id="qChoiceD" rows="1" placeholder="Choice D" aria-label="Choice D" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea></div>
           <input id="qAnswer" aria-label="Correct answer" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
           <textarea id="qExplanation" rows="3" placeholder="Explanation" aria-label="Explanation" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea>
-          <div id="qPreview" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm whitespace-pre-wrap"></div>
+          <div id="qPreview" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm"></div>
           <div class="flex flex-wrap gap-2 pt-1"><button onclick="showBankList()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Back</button><button onclick="previewQuestion()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Preview</button><button id=qSaveDraft onclick="saveQuestion('draft')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Save draft</button><button id=qPublish onclick="saveQuestion('published')" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Publish</button><button id=qArchive onclick="saveQuestion('archived')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Archive</button></div>
         </div>
       </div>
@@ -3062,7 +3083,7 @@
         closeAuthModal();
         return;
       }
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return; if (['pracModal', 'bankModal', 'adminModal'].some(id => !document.getElementById(id).classList.contains('hidden'))) return;
       if (appState.activeTab === 'practice') {
         if (e.code === 'ArrowRight') navigatePractice(1);
         else if (e.code === 'ArrowLeft') navigatePractice(-1);
@@ -3179,6 +3200,8 @@
       collection,
       getDocs,
       writeBatch,
+      query,
+      where,
       serverTimestamp,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -3478,7 +3501,7 @@
           }
         }
 
-        window.showBankList = () => { show($('bankEditView'), false); show($('bankListView'), true); window.renderBank(); };
+        window.showBankList = () => { show($('bankEditView'), false); show($('bankTestView'), false); show($('bankListView'), true); window.renderBank(); };
 
         window.renderBank = function() {
           const q = $('bfSearch').value.trim().toLowerCase();
@@ -3490,7 +3513,7 @@
           rows.forEach(x => {
             const b = document.createElement('button');
             b.className = 'w-full text-left p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900';
-            b.textContent = `[${x.status}] ${x.domain} (${x.difficulty}): ${String(x.prompt).slice(0, 90)}`;
+            b.textContent = `[${x.status}] ${x.domain} (${x.difficulty}): ${String(x.prompt).replace(/<[^>]*>/g, ' ').slice(0, 90)}`;
             b.onclick = () => window.editQuestion(x.id);
             const li = document.createElement('li');
             li.appendChild(b);
@@ -3558,12 +3581,13 @@
           };
         }
 
-        window.previewQuestion = function() {
+        window.previewQuestion = function() { show($('qPreview'), true); window.refreshPreview(); };
+        window.refreshPreview = function() {
+          if ($('qPreview').classList.contains('hidden')) return;
           const { question: q, key } = readForm();
-          $('qPreview').textContent = [q.passage, q.prompt,
+          rich($('qPreview'), [q.passage, q.prompt,
             q.choices.map((c, i) => `${'ABCD'[i]}. ${c}`).join('\n'),
-            `Answer: ${key.answer}\n${key.explanation}`].filter(Boolean).join('\n\n');
-          show($('qPreview'), true);
+            `Answer: ${key.answer}\n${key.explanation}`].filter(Boolean).join(/<[a-z]/i.test(q.passage + q.prompt) ? '<br><br>' : '\n\n'));
         };
 
         window.saveQuestion = async function(status) {
@@ -3596,11 +3620,163 @@
         };
         // QUESTION BANK END
 
+        // PRACTICE START
+        // Question text may contain HTML; it is always sanitized before it is shown
+        function rich(el, text) {
+          el.classList.add('qhtml');
+          const t = String(text || '');
+          el.style.whiteSpace = /<[a-z]/i.test(t) ? 'normal' : 'pre-line';
+          if (window.DOMPurify) el.innerHTML = DOMPurify.sanitize(t, { FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'] });
+          else el.textContent = t;
+          return el;
+        }
+        function node(tag, cls, text) {
+          const el = document.createElement(tag);
+          el.className = cls;
+          if (text !== undefined) rich(el, text);
+          return el;
+        }
+        function options(id, pairs) {
+          $(id).textContent = '';
+          pairs.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; $(id).appendChild(o); });
+          $(id).value = pairs[0][0];
+        }
+
+        let tests = [];
+        window.showTests = async function() {
+          say('Loading tests…');
+          try {
+            tests = (await getDocs(collection(db, 'tests'))).docs.map(d => ({ ...d.data(), id: d.id }));
+          } catch (err) { return say('Could not load tests. Check the Firestore rules.'); }
+          show($('bankListView'), false); show($('bankTestView'), true);
+          options('tPick', [['', 'New test'], ...tests.map(t => [t.id, `${t.title} (${t.status})`])]);
+          window.pickTest();
+        };
+        window.pickTest = function() {
+          const t = tests.find(x => x.id === $('tPick').value);
+          $('tTitle').value = t?.title || '';
+          $('tQuestions').textContent = '';
+          bank.filter(q => q.status !== 'archived').forEach(q => {
+            const label = node('label', 'flex gap-2 text-sm text-slate-900');
+            const box = node('input', '');
+            box.type = 'checkbox'; box.value = q.id; box.checked = !!t?.questionIds.includes(q.id);
+            const span = node('span', '');
+            span.textContent = `[${q.status}] ${q.domain}: ${String(q.prompt).replace(/<[^>]*>/g, ' ').slice(0, 70)}`;
+            label.appendChild(box); label.appendChild(span); $('tQuestions').appendChild(label);
+          });
+          say('Tick the questions for this test. Students only see published ones.');
+        };
+        window.saveTest = async function(status) {
+          if (!isEditor()) return;
+          const title = $('tTitle').value.trim();
+          const questionIds = [...$('tQuestions').querySelectorAll('input:checked')].map(x => x.value);
+          if (!title || !questionIds.length) return say('Name the test and tick at least one question.');
+          const ref = $('tPick').value ? doc(db, 'tests', $('tPick').value) : doc(collection(db, 'tests'));
+          try {
+            await setDoc(ref, { title, questionIds, status, updatedAt: serverTimestamp() });
+            await window.showTests();
+            showToast(status === 'published' ? 'Test published' : 'Test saved as draft');
+          } catch (err) { say('Test not saved. Check the Firestore rules.'); }
+        };
+
+        let pool = [], published = [], liveTests = [], at = 0, done = {};
+        const AUTO = 'sat_practice_auto';
+        window.closePractice = () => { $('pracModal').classList.add('hidden'); $('pracModal').classList.remove('flex'); };
+        function resetPractice() { pool = []; published = []; liveTests = []; done = {}; $('pBody').textContent = ''; window.closePractice(); }
+        window.setAuto = () => { localStorage.setItem(AUTO, $('pAuto').checked ? '1' : ''); renderPractice(); };
+
+        window.openPractice = async function() {
+          if (!currentAuthUser) { showToast('Sign in to practise'); return openAuthModal(); }
+          const uid = currentAuthUser.uid;
+          $('pracModal').classList.remove('hidden'); $('pracModal').classList.add('flex');
+          $('pAuto').checked = !!localStorage.getItem(AUTO);
+          $('pStatus').textContent = 'Loading…';
+          try {
+            const get = async (name) => (await getDocs(query(collection(db, name), where('status', '==', 'published')))).docs.map(d => ({ ...d.data(), id: d.id }));
+            const [q, t] = await Promise.all([get('questions'), get('tests')]);
+            if (currentAuthUser?.uid !== uid) return;
+            published = q; liveTests = t;
+          } catch (err) {
+            $('pStatus').textContent = 'Could not load questions. Please try again later.';
+            return;
+          }
+          options('pTest', [['', 'All questions'], ...liveTests.map(t => [t.id, t.title])]);
+          options('pSection', [['', 'All subjects'], ['rw', 'Reading and Writing'], ['math', 'Math']]);
+          options('pDomain', [['', 'All domains'], ...[...DOMAINS.rw, ...DOMAINS.math].map(d => [d, d])]);
+          options('pDifficulty', [['', 'All levels'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']]);
+          window.startPractice();
+        };
+        window.startPractice = function() {
+          const test = liveTests.find(t => t.id === $('pTest').value);
+          const list = test ? test.questionIds.map(id => published.find(q => q.id === id)).filter(Boolean) : published;
+          pool = list.filter(q => (!$('pSection').value || q.section === $('pSection').value)
+            && (!$('pDomain').value || q.domain === $('pDomain').value)
+            && (!$('pDifficulty').value || q.difficulty === $('pDifficulty').value));
+          at = 0; renderPractice();
+        };
+        window.stepPractice = (n) => { at = Math.max(0, Math.min(pool.length - 1, at + n)); renderPractice(); };
+
+        function renderPractice() {
+          const q = pool[at], body = $('pBody');
+          body.textContent = '';
+          $('pStatus').textContent = q ? `Question ${at + 1} of ${pool.length}: ${q.domain}, ${q.difficulty}` : 'No questions match yet.';
+          if (!q) return;
+          const s = done[q.id] || (done[q.id] = { answer: '', key: null });
+          if (q.passage) body.appendChild(node('div', 'p-4 rounded-2xl bg-slate-50 border border-slate-200', q.passage));
+          body.appendChild(node('div', 'font-bold', q.prompt));
+          if (q.type === 'mc') q.choices.forEach((c, i) => {
+            const letter = 'ABCD'[i];
+            const color = s.key?.answer === letter ? 'border-emerald-500' : s.answer === letter ? (s.key ? 'border-rose-500' : 'border-bluebook-blue') : 'border-slate-200';
+            const btn = node('button', `w-full flex gap-3 text-left p-3 rounded-xl border-2 ${color}`);
+            btn.appendChild(node('b', '', letter));
+            btn.appendChild(node('span', '', c));
+            btn.onclick = () => { if (s.key) return; s.answer = letter; if ($('pAuto').checked) reveal(q); else renderPractice(); };
+            body.appendChild(btn);
+          });
+          else {
+            const input = node('input', 'w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900');
+            input.placeholder = 'Type your answer'; input.value = s.answer; input.disabled = !!s.key;
+            input.oninput = () => { s.answer = input.value; };
+            input.onkeydown = (e) => { if (e.key === 'Enter') reveal(q); };
+            body.appendChild(input);
+          }
+          if (s.key) {
+            const clean = (v) => String(v).trim().toLowerCase();
+            const right = s.key.answer.split(',').map(clean).includes(clean(s.answer));
+            body.appendChild(node('div', `font-bold ${right ? 'text-emerald-700' : 'text-rose-600'}`, right ? 'Correct' : `Not quite. Answer: ${s.key.answer.replace(/</g, '&lt;')}`));
+            body.appendChild(node('div', 'p-4 rounded-2xl bg-slate-50 border border-slate-200', s.key.explanation));
+          } else if (!$('pAuto').checked || q.type !== 'mc') {
+            const btn = node('button', 'py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-navy text-white');
+            btn.textContent = 'Show answer and explanation';
+            btn.onclick = () => reveal(q);
+            body.appendChild(btn);
+          }
+        }
+        // The rules release an answer only after this student's attempt is saved
+        async function reveal(q) {
+          const s = done[q.id], uid = currentAuthUser?.uid;
+          if (!uid || s.key || s.busy) return;
+          if (!s.answer.trim()) { $('pStatus').textContent = 'Choose or type an answer first.'; return; }
+          s.busy = true;
+          try {
+            await setDoc(doc(db, 'attempts', uid, 'answers', q.id), { answer: s.answer.slice(0, 100), at: serverTimestamp() });
+            const snap = await getDoc(doc(db, 'answerKeys', q.id));
+            if (!snap.exists()) throw new Error('no answer key');
+            s.key = snap.data();
+            if (pool[at]?.id === q.id) renderPractice();
+          } catch (err) {
+            console.warn('Reveal failed:', err);
+            $('pStatus').textContent = 'Could not load the answer. Check your connection and try again.';
+          } finally { s.busy = false; }
+        }
+        // PRACTICE END
+
         async function loadRole(user) {
           const el = document.getElementById('profileRole');
           window.currentRole = 'student';
           resetAdmin();
           resetBank();
+          resetPractice();
           el.textContent = '';
           el.classList.add('hidden');
           if (!user) return;
