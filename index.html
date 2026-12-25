@@ -296,17 +296,22 @@ body.signed-out #sideNav{display:none}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%231d4ed8'/%3E%3Cpath d='M9 35V19l10 10 9-13 3 5 7-8' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<style>.logo-line{stroke-dasharray:90;animation:draw 1.6s ease both}@keyframes draw{from{stroke-dashoffset:90}}
+#homeDash .stat,#homeDash .panel{animation:rise .5s ease both;transition:transform .2s,box-shadow .2s}#homeDash .stat:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(15,23,42,.12)}
+.grow{animation:widen .9s ease both}@keyframes widen{from{width:0}}
+@media(prefers-reduced-motion:reduce){.logo-line,.grow,#homeDash .stat,#homeDash .panel{animation:none}}</style>
 </head>
 <body class="signed-out bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-blue-200">
 
-<nav id="sideNav" aria-label="Sections" class="bg-bluebook-navy text-white"><b class="hidden md:block px-3 py-2 text-lg">SAT Mastery</b><button onclick="goTo('home')">Home</button><button onclick="goTo('practice')">Vocab questions</button><button onclick="goTo('flashcards')">Flashcards</button><button onclick="goTo('roots')">Word roots</button><button onclick="goTo('sprint')">Sprint</button><button onclick="goTo('lab')">Lab</button><button onclick="goTo('bank')">Question Bank</button><button onclick="goTo('set')">Practice</button><button onclick="goTo('tests')">Tests</button><button onclick="goTo('mistakes')">Mistake Notebook</button><button onclick="goTo('progress')">My progress</button><button onclick="goTo('classroom')">Classroom</button><button onclick="goTo('resources')">Resources</button><button id="sideLog" class="hidden" onclick="goTo('log')">Activity log</button><button id="sideAdmin" class="hidden" onclick="goTo('admin')">Admin page</button></nav>
+<nav id="sideNav" aria-label="Sections" class="bg-bluebook-navy text-white"><b class="hidden md:flex items-center gap-2 px-2 py-2 text-lg"><svg class="w-8 h-8" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#0b1f4d"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#lgC)"/><path class="logo-line" d="M9 35V19l10 10 9-13 3 5 7-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="39" cy="12" r="4" fill="#fbbf24"/></svg>SAT Mastery</b><button onclick="goTo('home')">Home</button><button onclick="goTo('practice')">Vocab questions</button><button onclick="goTo('flashcards')">Flashcards</button><button onclick="goTo('roots')">Word roots</button><button onclick="goTo('sprint')">Sprint</button><button onclick="goTo('lab')">Lab</button><button onclick="goTo('bank')">Question Bank</button><button onclick="goTo('set')">Practice</button><button onclick="goTo('tests')">Tests</button><button onclick="goTo('mistakes')">Mistake Notebook</button><button onclick="goTo('progress')">My progress</button><button onclick="goTo('classroom')">Classroom</button><button onclick="goTo('resources')">Resources</button><button id="sideLog" class="hidden" onclick="goTo('log')">Activity log</button><button id="sideAdmin" class="hidden" onclick="goTo('admin')">Admin page</button></nav>
   <div id="homeModal" class="fixed inset-x-0 top-0 bg-slate-100 z-40 hidden overflow-y-auto p-5"><div class="max-w-4xl mx-auto space-y-4">
     <h1 id="homeHello" class="text-2xl font-extrabold text-slate-900">Welcome</h1><p id="homeStats" class="text-slate-500"></p><div id="homeNews" class="space-y-2"></div>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"><button onclick="goTo('practice')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Vocab questions</b><span class="text-sm text-slate-500">Questions built from the word list</span></button><button onclick="goTo('flashcards')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Flashcards</b><span class="text-sm text-slate-500">Review words with cards</span></button><button onclick="goTo('bank')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Question Bank</b><span class="text-sm text-slate-500">Browse by domain and difficulty</span></button><button onclick="goTo('set')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Practice</b><span class="text-sm text-slate-500">Make a random set</span></button><button onclick="goTo('tests')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Tests</b><span class="text-sm text-slate-500">Timed four-module tests</span></button></div></div></div>
+    <div id="homeDash" class="space-y-4"></div></div></div>
   <div id="progressModal" class="fixed inset-x-0 top-0 bg-slate-100 z-40 hidden overflow-y-auto p-5"><div id="pgBody" class="max-w-3xl mx-auto space-y-3 text-slate-900"></div></div>
   <div id="loginGate" class="fixed inset-0 flex items-center justify-center p-4" style="z-index:48">
     <div class="card bg-white rounded-3xl p-8 max-w-sm w-full text-center space-y-3 shadow-2xl">
-      <h1 class="text-3xl font-extrabold text-slate-900">SAT Mastery</h1><p class="text-sm text-slate-500">Vocabulary, practice questions and timed tests.</p>
+      <svg class="w-20 h-20 mx-auto" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#0b1f4d"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#lgB)"/><path class="logo-line" d="M9 35V19l10 10 9-13 3 5 7-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="39" cy="12" r="4" fill="#fbbf24"/></svg><h1 class="text-3xl font-extrabold text-slate-900">SAT Mastery</h1><p class="text-sm text-slate-500">Vocabulary, practice questions and timed tests.</p>
       <button onclick="handleGoogleSignIn()" class="w-full py-3 rounded-xl bg-bluebook-blue text-white font-bold">Continue with Google</button>
       <button onclick="openAuthModal()" class="w-full py-3 rounded-xl border border-slate-200 text-slate-900 font-bold">Sign in with email</button>
     </div></div>
@@ -315,12 +320,9 @@ body.signed-out #sideNav{display:none}
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <!-- Brand -->
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-bluebook-navy text-white flex items-center justify-center font-extrabold text-sm tracking-tight shadow-xs">
-          SAT
-        </div>
+        <svg class="w-10 h-10" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#0b1f4d"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#lgA)"/><path class="logo-line" d="M9 35V19l10 10 9-13 3 5 7-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="39" cy="12" r="4" fill="#fbbf24"/></svg>
         <div>
           <div class="font-extrabold text-sm sm:text-base text-bluebook-navy leading-tight">SAT Mastery</div>
-          <div class="text-[11px] text-slate-500 font-medium" data-tpl="{n} High-Frequency SAT Words">427 High-Frequency SAT Words</div>
         </div>
       </div>
 
@@ -991,6 +993,9 @@ body.signed-out #sideNav{display:none}
           <button onclick="saveFull('draft')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Save draft</button> <button onclick="saveFull('published')" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Publish full test</button>
         </div>
         <div id="bankEditView" class="hidden space-y-2" oninput="refreshPreview()">
+          <div class="p-3 rounded-2xl border border-slate-200 space-y-2"><b class="text-sm text-slate-900">Quick fill: paste a whole question</b>
+            <textarea id="qPaste" rows="4" placeholder="Question text&#10;A) ...&#10;B) ...&#10;C) ...&#10;D) ...&#10;Answer: B&#10;Explanation: ..." aria-label="Paste a whole question" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea>
+            <button onclick="quickFill()" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Fill the form</button></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><select id="qSection" aria-label="Section" onchange="fillDomains()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="rw">Reading and Writing</option><option value="math">Math</option></select><select id="qDomain" aria-label="Domain" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select>
             <input id="qSkill" placeholder="Skill" aria-label="Skill" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><select id="qDifficulty" aria-label="Difficulty"  class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
           <select id="qType" aria-label="Question type" onchange="toggleType()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="mc">Multiple choice</option><option value="spr">Typed answer</option></select>
@@ -1002,7 +1007,7 @@ body.signed-out #sideNav{display:none}
           <input id="qAnswer" aria-label="Correct answer" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
           <textarea id="qExplanation" rows="3" placeholder="Explanation" aria-label="Explanation" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea>
           <div id="qPreview" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm"></div>
-          <div class="flex flex-wrap gap-2 pt-1"><button onclick="showBankList()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Back</button><button onclick="previewQuestion()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Preview</button><button id=qSaveDraft onclick="saveQuestion('draft')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Save draft</button><button id=qPublish onclick="saveQuestion('published')" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Publish</button><button id=qArchive onclick="saveQuestion('archived')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Archive</button></div>
+          <div class="flex flex-wrap gap-2 py-2 sticky bottom-0 bg-white"><button onclick="publishNext()" class="py-2 px-4 rounded-xl font-bold text-sm bg-emerald-600 text-white">Publish and add next</button><button onclick="showBankList()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Back</button><button onclick="previewQuestion()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Preview</button><button id=qSaveDraft onclick="saveQuestion('draft')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Save draft</button><button id=qPublish onclick="saveQuestion('published')" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Publish</button><button id=qArchive onclick="saveQuestion('archived')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Archive</button></div>
         </div>
       </div>
     </div>
@@ -2023,6 +2028,7 @@ body.signed-out #sideNav{display:none}
       }
       if (appState.answers[item.id] !== undefined) return;
       appState.answers[item.id] = optIdx;
+      window.recordVocab?.(item, optIdx);
       justAnswered = true;
       if (optIdx !== item.correctIndex) srsGrade(item.id, false);
       labBump();
@@ -3434,7 +3440,7 @@ body.signed-out #sideNav{display:none}
         // This only controls what is shown. Firestore rules are what protect data.
         const ROLE_NAMES = { superAdmin: 'Super Admin', tutor: 'Tutor', contentEditor: 'Content Editor' };
         // Each person saves their own profile; only a Super Admin can list them (enforced by rules)
-        let adminRows = [];
+        let adminRows = [], offIds = null;
         async function saveProfile(user) {
           if (!user || !user.email) return;
           try {
@@ -3478,11 +3484,13 @@ body.signed-out #sideNav{display:none}
             if (!currentAuthUser || currentAuthUser.uid !== uid) return;
             adminRows = snap.docs.map(d => {
               const p = d.data();
-              return { name: String(p.name || ''), email: String(p.email || ''), last: p.lastActive?.toDate?.() || null };
+              return { id: d.id, name: String(p.name || ''), email: String(p.email || ''), last: p.lastActive?.toDate?.() || null };
             }).sort((a, b) => (b.last || 0) - (a.last || 0));
             const weekAgo = Date.now() - 7 * 86400000;
             document.getElementById('adminTotal').textContent = adminRows.length;
             document.getElementById('adminActive').textContent = adminRows.filter(r => r.last && r.last >= weekAgo).length;
+            try { offIds = new Set((await getDocs(collection(db, 'disabled'))).docs.map(d => d.id)); }
+            catch (err) { offIds = null; showToast('Publish the latest rules to deactivate accounts'); }
             window.renderAdminList();
           } catch (err) {
             console.warn('Admin list failed:', err);
@@ -3508,6 +3516,19 @@ body.signed-out #sideNav{display:none}
               div.textContent = text; // never innerHTML: names are typed by users
               li.appendChild(div);
             });
+            if (offIds && r.id !== currentAuthUser.uid) {
+              const off = offIds.has(r.id);
+              li.appendChild(button(off ? 'Reactivate account' : 'Deactivate account', async () => {
+                if (!confirm(`${off ? 'Reactivate' : 'Deactivate'} ${r.email}?`)) return;
+                try {
+                  const ref = doc(db, 'disabled', r.id);
+                  if (off) { await writeBatch(db).delete(ref).commit(); offIds.delete(r.id); }
+                  else { await setDoc(ref, { at: serverTimestamp() }); offIds.add(r.id); }
+                  logIt(`${off ? 'Reactivated' : 'Deactivated'} ${r.email}`);
+                  window.renderAdminList();
+                } catch (err) { showToast('Not saved. Publish the latest rules.'); }
+              }, `py-1 px-3 rounded-lg text-xs font-bold border ${off ? 'border-emerald-500 text-emerald-700' : 'border-rose-500 text-rose-600'}`));
+            }
             list.appendChild(li);
           });
         };
@@ -3604,7 +3625,8 @@ body.signed-out #sideNav{display:none}
         };
 
         window.editQuestion = async function(id) {
-          const x = bank.find(r => r.id === id) || {};
+          const x = bank.find(r => r.id === id) || (!id && lastMeta) || {};
+          $('qPaste').value = '';
           let key = {};
           if (id) {
             say('Loading answer…');
@@ -3654,6 +3676,7 @@ body.signed-out #sideNav{display:none}
           $('homeStats').textContent = `${n} vocabulary words mastered`;
           show($('homeModal'), true);
           reminders();
+          dashboard();
         }
         window.goTo = function(name) {
           window.closePractice(); window.closeExam(); window.closeBank(); window.closeAdmin(); hideHome(); hideProgress();
@@ -3661,7 +3684,7 @@ body.signed-out #sideNav{display:none}
           if (name === 'resources') return openPanel('Study resources', [], () => drawResources().catch(classFail));
           if (name === 'log') return openPanel('Activity log', [], () => drawLog().catch(classFail));
           if (name === 'classroom') return openPanel('Classroom', [], () => drawClassroom().catch(classFail));
-          if (name === 'mistakes') return openPanel('Mistake Notebook', ['mistakes'], drawMistakes);
+          if (name === 'mistakes') return addOldVocabMistakes().then(() => openPanel('Mistake Notebook', ['mistakes'], drawMistakes));
           if (name === 'progress') return openPanel('My progress', ['history', 'results'], drawProgress);
           if (name === 'bank' || name === 'set') return window.openPractice(name);
           if (name === 'tests') return window.openTests();
@@ -3704,7 +3727,7 @@ body.signed-out #sideNav{display:none}
           const { question, key } = readForm();
           if (!question.prompt) return say('Write the question first.');
           if (status === 'published') {
-            if (!question.skill || !key.answer || !key.explanation) return say('To publish, add a skill, answer and explanation.');
+            if (!key.answer) return say('To publish, choose the correct answer.');
             if (question.type === 'mc' && (question.choices.some(c => !c) || !/^[ABCD]$/.test(key.answer))) return say('To publish, fill all four choices and set the answer to A, B, C or D.');
           }
           const uid = currentAuthUser.uid;
@@ -3721,6 +3744,7 @@ body.signed-out #sideNav{display:none}
             editingId = null;
             await loadBank();
             showToast(status === 'published' ? 'Question published' : status === 'archived' ? 'Question archived' : 'Draft saved');
+            return true;
           } catch (err) {
             console.warn('Question save failed:', err);
             say('Not saved. Check your connection and the Firestore rules.');
@@ -3926,7 +3950,7 @@ body.signed-out #sideNav{display:none}
         const picked = new Set();
         let shown = [];
         window.selectShown = () => { shown.forEach(id => picked.add(id)); window.renderBank(); };
-        const complete = (q, k) => q.skill && k?.answer && k.explanation && (q.type !== 'mc' || (q.choices.every(c => c) && /^[ABCD]$/.test(k.answer)));
+        const complete = (q, k) => k?.answer && (q.type !== 'mc' || (q.choices.every(c => c) && /^[ABCD]$/.test(k.answer)));
 
         window.bulk = async function(action) {
           if (!isEditor() || bankBusy) return;
@@ -4711,6 +4735,86 @@ body.signed-out #sideNav{display:none}
             }
           } catch (err) { console.warn('Status check failed:', err); }
         }
+
+        async function dashboard() {
+          const uid = currentAuthUser?.uid, box = $('homeDash');
+          if (!uid) return;
+          const load = async (name) => { try { return await mine(name); } catch (err) { return []; } };
+          const [history, results, mistakes] = await Promise.all(['history', 'results', 'mistakes'].map(load));
+          let goal = {};
+          try { goal = (await getDoc(doc(db, 'goals', uid))).data() || {}; } catch (err) { /* no goal yet */ }
+          if (currentAuthUser?.uid !== uid) return;
+          box.textContent = '';
+          const pct = (list) => Math.round(100 * list.filter(x => x.correct).length / list.length);
+          const total = VOCAB_DATA.length, words = appState.masteredIds.length;
+          const days = goal.testDate ? Math.max(0, Math.ceil((new Date(goal.testDate) - Date.now()) / 86400000)) : null;
+          const grid = node('div', 'grid grid-cols-2 lg:grid-cols-4 gap-3');
+          [['Accuracy', history.length ? pct(history) + '%' : 'No data', `${history.length} questions answered`, 'progress'],
+           ['Vocabulary', `${words} / ${total}`, 'words mastered', 'flashcards'],
+           ['To review', String(mistakes.filter(m => !m.understood).length), 'saved mistakes', 'mistakes'],
+           ['Test day', days === null ? 'Not set' : `${days} days`, goal.target ? `Target ${goal.target}` : 'Set your goal', 'classroom']
+          ].forEach(([label, value, note, page]) => {
+            const b = node('button', 'stat p-4 rounded-2xl bg-white border border-slate-200 text-left');
+            b.appendChild(line(label, 'text-xs font-bold text-slate-500'));
+            b.appendChild(line(value, 'text-2xl font-extrabold text-slate-900'));
+            b.appendChild(line(note, 'text-xs text-slate-500'));
+            b.onclick = () => window.goTo(page);
+            grid.appendChild(b);
+          });
+          box.appendChild(grid);
+          const panelBox = (title) => { const c = card(); c.className += ' panel'; c.appendChild(line(title, 'font-extrabold text-slate-900')); box.appendChild(c); return c; };
+          const skills = panelBox('Performance by domain (weakest first)');
+          const rows = [...new Set(history.map(x => x.domain))].map(d => [d, pct(history.filter(x => x.domain === d))]).sort((x, y) => x[1] - y[1]);
+          rows.forEach(([domain, p]) => {
+            skills.appendChild(line(`${domain}: ${p}%`, 'text-sm text-slate-900'));
+            const bar = node('div', `grow h-2 rounded-full ${p < 60 ? 'bg-rose-500' : p < 80 ? 'bg-amber-500' : 'bg-emerald-500'}`);
+            bar.style.width = p + '%';
+            skills.appendChild(bar);
+          });
+          if (!rows.length) skills.appendChild(line('Answer a few questions to see your strengths and weak spots.', 'text-sm text-slate-500'));
+          const tests = panelBox('Recent tests');
+          results.sort((x, y) => (y.at?.seconds || 0) - (x.at?.seconds || 0)).slice(0, 3)
+            .forEach(r => tests.appendChild(line(`${r.title}. Reading and Writing: ${r.rw}. Math: ${r.math}.`, 'text-sm text-slate-900')));
+          if (!results.length) tests.appendChild(button('Take your first test', () => window.goTo('tests')));
+        }
+        // Vocabulary questions go into the same history and Mistake Notebook
+        const vocabQ = (w) => ({ id: 'vocab_' + w.id, section: 'rw', domain: 'Vocabulary', difficulty: w.difficulty, type: 'mc', passage: w.passage, prompt: `Which choice best fits? (${w.id})`.replace(` (${w.id})`, ''), choices: w.options });
+        const vocabKey = (w) => ({ answer: 'ABCD'[w.correctIndex], explanation: `${w.word}: ${w.meaning}` });
+        window.recordVocab = (w, pickedIndex) => record(vocabQ(w), 'ABCD'[pickedIndex], vocabKey(w), pickedIndex === w.correctIndex, 'vocab');
+        // Wrong vocabulary answers given before this update are added when the notebook opens
+        async function addOldVocabMistakes() {
+          try {
+            const have = new Set((await mine('mistakes')).map(m => m.id));
+            for (const w of VOCAB_DATA) {
+              const picked = appState.answers[w.id];
+              if (picked === undefined || picked === w.correctIndex || have.has('vocab_' + w.id)) continue;
+              const { id, ...q } = vocabQ(w), key = vocabKey(w);
+              await setDoc(doc(db, 'users', currentAuthUser.uid, 'mistakes', id), { ...q, skill: '', answer: 'ABCD'[picked], correct: key.answer,
+                explanation: key.explanation, attempts: 1, understood: false, at: serverTimestamp() });
+            }
+          } catch (err) { console.warn('Old vocabulary mistakes not added:', err); }
+        }
+
+        let lastMeta = null;
+        window.quickFill = function() {
+          let text = $('qPaste').value.trim();
+          if (!/^(Question\s+)?\d{1,3}[.)]\s/i.test(text)) text = '1. ' + text;
+          const q = parseQuestions(text)[0];
+          if (!q || !q.prompt) return say('Paste the question text first.');
+          $('qType').value = q.type;
+          $('qPrompt').value = q.prompt;
+          if (q.passage) $('qPassage').value = q.passage;
+          [...'ABCD'].forEach((c, i) => { $('qChoice' + c).value = q.choices[i] || ''; });
+          $('qAnswer').value = q.key.answer;
+          $('qExplanation').value = q.key.explanation;
+          window.toggleType();
+          window.previewQuestion();
+          say(q.problem ? `Filled. Still check: ${q.problem}.` : 'Filled. Check the preview, then publish.');
+        };
+        window.publishNext = async function() {
+          lastMeta = { section: $('qSection').value, domain: $('qDomain').value, skill: $('qSkill').value, difficulty: $('qDifficulty').value, type: $('qType').value, pool: $('qPool').value };
+          if (await window.saveQuestion('published')) await window.editQuestion();
+        };
 
         async function loadRole(user) {
           const el = document.getElementById('profileRole');
