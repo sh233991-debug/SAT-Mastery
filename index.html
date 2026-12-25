@@ -301,10 +301,46 @@ body.signed-out #sideNav{display:none}
 #homeDash .stat,#homeDash .panel{animation:rise .5s ease both;transition:transform .2s,box-shadow .2s}#homeDash .stat:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(15,23,42,.12)}
 .grow{animation:widen .9s ease both}@keyframes widen{from{width:0}}
 @media(prefers-reduced-motion:reduce){.logo-line,.grow,#homeDash .stat,#homeDash .panel{animation:none}}</style>
+<style>
+:root{--side:232px}body.nav-min{--side:68px}
+button,a,input,select,textarea{transition:background-color .18s,border-color .18s,box-shadow .18s,transform .12s}
+button:active:not(:disabled){transform:scale(.97)}button:disabled{opacity:.55;cursor:not-allowed}
+:is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.rounded-lg,.rounded-xl{border-radius:10px}.rounded-2xl,.rounded-3xl{border-radius:16px}
+.text-\[10px\],.text-\[11px\]{font-size:12px}
+#sideNav{flex-direction:column;white-space:normal;top:0;bottom:56px;overflow-y:auto;transform:translateX(-105%);transition:transform .2s,width .2s;width:260px;right:auto}
+@media(max-width:767px){#sideNav button#sideToggle{display:none}}#sideNav.open{z-index:55;transform:none;box-shadow:0 0 40px rgba(0,0,0,.4)}
+#sideNav button{display:flex;align-items:center;gap:10px;font-weight:600}#sideNav button.hidden{display:none}
+#sideNav button[aria-current=page]{background:#2563eb}#sideNav svg.ico{width:18px;height:18px;flex:none}
+#sideNav .grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;padding:10px 12px 2px}
+#mobileBar{position:fixed;left:0;right:0;bottom:0;height:56px;z-index:46;display:flex}#mobileBar button{flex:1;font-size:12px;font-weight:700}
+body.signed-out #mobileBar{display:none}
+@media(min-width:768px){#mobileBar{display:none}#sideNav{transform:none;bottom:0;width:var(--side)}body{padding-left:var(--side)}
+#pracModal,#homeModal,#progressModal,#bankModal,#adminModal{left:var(--side)}
+body.nav-min #sideNav .lbl,body.nav-min #sideNav .grp{display:none}}
+</style>
+<style>
+.qhtml{line-height:1.7;max-width:70ch;font-size:16px}
+#viewPractice,#viewFlashcards,#viewRoots,#viewSprint,#viewLab{max-width:1100px;margin-inline:auto}
+.pageTitle{margin:0 0 14px}.pageTitle h2{font-size:22px;font-weight:800}.pageTitle p{font-size:14px;opacity:.7}
+@media(max-width:767px){#examModal button{min-height:44px}#exBody,#pBody{overflow-wrap:anywhere}input,select,textarea{font-size:16px}}
+</style>
+<style>
+#bankModal>div,#adminModal>div{border-radius:0}#adminList li,#bankList li{content-visibility:auto;contain-intrinsic-size:auto 64px}
+#homeModal:not(.hidden),#progressModal:not(.hidden),#pracModal:not(.hidden),#bankModal:not(.hidden),#adminModal:not(.hidden){animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<script>
+// Wait until typing pauses before redrawing long lists
+const searchTimers={};
+function later(name){clearTimeout(searchTimers[name]);searchTimers[name]=setTimeout(()=>window[name](),200)}
+</script>
 </head>
 <body class="signed-out bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-blue-200">
 
-<nav id="sideNav" aria-label="Sections" class="bg-bluebook-navy text-white"><b class="hidden md:flex items-center gap-2 px-2 py-2 text-lg"><svg class="w-8 h-8" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#0b1f4d"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#lgC)"/><path class="logo-line" d="M9 35V19l10 10 9-13 3 5 7-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="39" cy="12" r="4" fill="#fbbf24"/></svg>SAT Mastery</b><button onclick="goTo('home')">Home</button><button onclick="goTo('practice')">Vocab questions</button><button onclick="goTo('flashcards')">Flashcards</button><button onclick="goTo('roots')">Word roots</button><button onclick="goTo('sprint')">Sprint</button><button onclick="goTo('lab')">Lab</button><button onclick="goTo('bank')">Question Bank</button><button onclick="goTo('set')">Practice</button><button onclick="goTo('tests')">Tests</button><button onclick="goTo('mistakes')">Mistake Notebook</button><button onclick="goTo('progress')">My progress</button><button onclick="goTo('classroom')">Classroom</button><button onclick="goTo('resources')">Resources</button><button id="sideLog" class="hidden" onclick="goTo('log')">Activity log</button><button id="sideAdmin" class="hidden" onclick="goTo('admin')">Admin page</button></nav>
+<nav id="sideNav" aria-label="Sections" class="bg-bluebook-navy text-white"><b class="hidden md:flex items-center gap-2 px-2 py-2 text-lg"><svg class="w-8 h-8" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#0b1f4d"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#lgC)"/><path class="logo-line" d="M9 35V19l10 10 9-13 3 5 7-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="39" cy="12" r="4" fill="#fbbf24"/></svg><span class="lbl">SAT Mastery</span></b><button onclick="toggleSide()" aria-label="Collapse or expand menu" id="sideToggle">☰ <span class="lbl">Collapse</span></button><button data-page="home" title="Dashboard" onclick="goTo('home')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg><span class="lbl">Dashboard</span></button><div class="grp">Learn</div><button data-page="practice" title="Vocabulary" onclick="goTo('practice')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span class="lbl">Vocabulary</span></button><button data-page="flashcards" title="Flashcards" onclick="goTo('flashcards')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h14v12H3zM7 3h14v12"/></svg><span class="lbl">Flashcards</span></button><button data-page="roots" title="Word Roots" onclick="goTo('roots')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M12 11L6 6M12 15l6-6"/></svg><span class="lbl">Word Roots</span></button><button data-page="lab" title="Memory Lab" onclick="goTo('lab')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6M10 3v7l-5 10h14l-5-10V3"/></svg><span class="lbl">Memory Lab</span></button><button data-page="sprint" title="Sprint and Glossary" onclick="goTo('sprint')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-13h-7z"/></svg><span class="lbl">Sprint and Glossary</span></button><div class="grp">Practice</div><button data-page="set" title="Practice Center" onclick="goTo('set')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zm0 5v4l3 2"/></svg><span class="lbl">Practice Center</span></button><button data-page="bank" title="Question Bank" onclick="goTo('bank')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16"/></svg><span class="lbl">Question Bank</span></button><div class="grp">Tests</div><button data-page="tests" title="Mock Exams" onclick="goTo('tests')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6"/></svg><span class="lbl">Mock Exams</span></button><div class="grp">My Progress</div><button data-page="progress" title="Analytics" onclick="goTo('progress')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M12 20V4M20 20v-7"/></svg><span class="lbl">Analytics</span></button><button data-page="mistakes" title="Mistake Notebook" onclick="goTo('mistakes')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="lbl">Mistake Notebook</span></button><div class="grp">Class</div><button data-page="classroom" title="Classroom and Assigned" onclick="goTo('classroom')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5zM6 11v6c4 3 8 3 12 0v-6"/></svg><span class="lbl">Classroom and Assigned</span></button><button data-page="resources" title="Resources" onclick="goTo('resources')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5c4-2 6 0 8 1 2-1 4-3 8-1v14c-4-2-6 0-8 1-2-1-4-3-8-1z"/></svg><span class="lbl">Resources</span></button><button data-page="log" title="Activity log" onclick="goTo('log')" id="sideLog" class="hidden"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h14M5 9h14M5 14h9M5 19h9"/></svg><span class="lbl">Activity log</span></button><button data-page="admin" title="Admin page" onclick="goTo('admin')" id="sideAdmin" class="hidden"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg><span class="lbl">Admin page</span></button></nav>
+  <div id="mobileBar" class="bg-bluebook-navy text-white"><button onclick="goTo('home')">Home</button><button onclick="goTo('practice')">Learn</button><button onclick="goTo('set')">Practice</button><button onclick="goTo('tests')">Tests</button><button onclick="document.getElementById('sideNav').classList.toggle('open')">Menu</button></div>
   <div id="homeModal" class="fixed inset-x-0 top-0 bg-slate-100 z-40 hidden overflow-y-auto p-5"><div class="max-w-4xl mx-auto space-y-4">
     <h1 id="homeHello" class="text-2xl font-extrabold text-slate-900">Welcome</h1><p id="homeStats" class="text-slate-500"></p><div id="homeNews" class="space-y-2"></div>
     <div id="homeDash" class="space-y-4"></div></div></div>
@@ -384,7 +420,7 @@ body.signed-out #sideNav{display:none}
           </svg>
         </button>
 
-        <div class="flex flex-wrap gap-1"><button onclick="openPractice('bank')" class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-bluebook-blue text-white">Question Bank</button><button onclick="openPractice('set')" class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-bluebook-blue text-white">Practice</button><button onclick="openTests()" class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-bluebook-blue text-white">Tests</button></div>
+        
 <button onclick="openAuthModal()"
           class="px-3 py-1.5 rounded-xl bg-bluebook-navy hover:bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-xs transition-colors">
           <span id="accountAvatarBadge" class="w-5 h-5 rounded-full bg-white/20 text-white text-[11px] font-extrabold flex items-center justify-center">G</span>
@@ -766,7 +802,7 @@ body.signed-out #sideNav{display:none}
           <p class="text-xs sm:text-sm text-slate-500">Search by word, root, definition, or synonym and toggle mastery status.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <input id="glossarySearchInput" oninput="renderGlossary()" type="text" placeholder="Search 427 words, roots, synonyms..."
+          <input id="glossarySearchInput" oninput="later('renderGlossary')" type="text" placeholder="Search 427 words, roots, synonyms..."
             class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-bluebook-blue" />
           <select id="glossaryStatusFilter" onchange="renderGlossary()" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold">
             <option value="all" data-tpl="All ({n})">All (427)</option>
@@ -967,7 +1003,7 @@ body.signed-out #sideNav{display:none}
         <div id="bankStatus" role="status" class="text-sm font-bold text-slate-500 mb-2"></div>
         <div id="bankListView" class="space-y-3">
           <button onclick="editQuestion()" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">New question</button> <button  onclick="showTests()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Practice sets</button>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="bfSection" aria-label="Filter by section" onchange="renderBank()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="">All sections</option><option value="rw">Reading and Writing</option><option value="math">Math</option></select><select id="bfStatus" aria-label="Filter by status" onchange="renderBank()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select><input id="bfSearch" type="search" oninput="renderBank()" placeholder="Search text, domain, skill" aria-label="Search" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="bfSection" aria-label="Filter by section" onchange="renderBank()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="">All sections</option><option value="rw">Reading and Writing</option><option value="math">Math</option></select><select id="bfStatus" aria-label="Filter by status" onchange="renderBank()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select><input id="bfSearch" type="search" oninput="later('renderBank')" placeholder="Search text, domain, skill" aria-label="Search" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></div>
           <div class="flex flex-wrap gap-2"><button onclick="selectShown()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Select all shown</button><button onclick="bulk('published')" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Publish selected</button><button onclick="bulk('archived')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Archive selected</button><button onclick="bulk('delete')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Delete selected</button></div>
           <ul id="bankList" class="space-y-2"></ul>
         </div>
@@ -1025,7 +1061,7 @@ body.signed-out #sideNav{display:none}
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div id="adminTotal" class="font-extrabold text-xl text-slate-900">0</div><div class="text-xs text-slate-500">Accounts</div></div>
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div id="adminActive" class="font-extrabold text-xl text-emerald-700">0</div><div class="text-xs text-slate-500">Active in the last 7 days</div></div>
         </div>
-        <input id="adminSearch" type="search" oninput="renderAdminList()" placeholder="Search name or email" aria-label="Search name or email" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
+        <input id="adminSearch" type="search" oninput="later('renderAdminList')" placeholder="Search name or email" aria-label="Search name or email" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
         <div id="adminStatus" class="text-sm text-slate-500"></div>
         <ul id="adminList" class="space-y-2"></ul>
       </div>
@@ -3566,6 +3602,7 @@ body.signed-out #sideNav{display:none}
         };
 
         async function loadBank() {
+          fetched = { uid: '', time: 0 };
           const uid = currentAuthUser.uid;
           window.showBankList();
           say('Loading questions…');
@@ -3678,7 +3715,17 @@ body.signed-out #sideNav{display:none}
           reminders();
           dashboard();
         }
+        window.toggleSide = () => {
+          const min = document.body.classList.toggle('nav-min');
+          localStorage.setItem('sat_nav_min', min ? '1' : '');
+        };
+        if (localStorage.getItem('sat_nav_min')) document.body.classList.add('nav-min');
+        function setActive(name) {
+          document.getElementById('sideNav')?.classList.remove('open');
+          document.querySelectorAll?.('#sideNav [data-page]').forEach(b => b.dataset.page === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+        }
         window.goTo = function(name) {
+          setActive(name);
           window.closePractice(); window.closeExam(); window.closeBank(); window.closeAdmin(); hideHome(); hideProgress();
           if (name === 'home') return goHome();
           if (name === 'resources') return openPanel('Study resources', [], () => drawResources().catch(classFail));
@@ -3699,7 +3746,7 @@ body.signed-out #sideNav{display:none}
           show($('sideAdmin'), false);
           show($('sideLog'), false);
           hideProgress();
-          if (user) goHome(); else hideHome();
+          if (user) { setActive('home'); goHome(); } else hideHome();
         }
 
         function readForm() {
@@ -3818,16 +3865,20 @@ body.signed-out #sideNav{display:none}
         let pool = [], published = [], liveTests = [], at = 0, done = {};
         const AUTO = 'sat_practice_auto';
         window.closePractice = () => { $('pracModal').classList.add('hidden'); $('pracModal').classList.remove('flex'); };
-        function resetPractice() { pool = []; published = []; liveTests = []; done = {}; $('pBody').textContent = ''; window.closePractice(); }
+        function resetPractice() { fetched = { uid: '', time: 0 }; pool = []; published = []; liveTests = []; done = {}; $('pBody').textContent = ''; window.closePractice(); }
         window.setAuto = () => { localStorage.setItem(AUTO, $('pAuto').checked ? '1' : ''); renderPractice(); };
 
         let mode = 'set';
+        let fetched = { uid: '', time: 0 };
         async function loadPublished() {
           const uid = currentAuthUser.uid;
+          // Reuse what was loaded in the last minute instead of reading it all again
+          if (fetched.uid === uid && Date.now() - fetched.time < 60000) return true;
           const get = async (name) => (await getDocs(query(collection(db, name), where('status', '==', 'published')))).docs.map(d => ({ ...d.data(), id: d.id }));
           const [q, t] = await Promise.all([get('questions'), get('tests')]);
           if (currentAuthUser?.uid !== uid) return false;
           published = q; liveTests = t.filter(x => !x.modules); fullTests = t.filter(x => x.modules);
+          fetched = { uid, time: Date.now() };
           return true;
         }
         window.openPractice = async function(kind) {
@@ -3901,6 +3952,8 @@ body.signed-out #sideNav{display:none}
             const btn = node('button', `w-full flex gap-3 text-left p-3 rounded-xl border-2 ${color}`);
             btn.appendChild(node('b', '', letter));
             btn.appendChild(node('span', '', c));
+            // Words as well as color, so the result is clear without seeing color
+            if (s.key && (s.key.answer === letter || s.answer === letter)) btn.appendChild(node('b', 'ml-auto text-sm', s.key.answer === letter ? '✓ Correct' : '✗ Your answer'));
             btn.onclick = () => { if (s.key) return; s.answer = letter; if ($('pAuto').checked) reveal(q); else renderPractice(); };
             body.appendChild(btn);
           });
@@ -4469,9 +4522,13 @@ body.signed-out #sideNav{display:none}
           el.value = value;
           return el;
         };
+        let acting = false;
         const act = async (fn, redraw = true) => {
+          if (acting) return; // ignore double clicks
+          acting = true;
           try { await fn(); showToast('Saved'); if (redraw) window.goTo('classroom'); }
           catch (err) { console.warn(err); showToast('Not saved. Check your connection and permissions.'); }
+          finally { acting = false; }
         };
         const find = async (name, field) => (await getDocs(query(collection(db, name), where(field, '==', me())))).docs.map(d => ({ ...d.data(), id: d.id }));
         const heading = (t) => panel().appendChild(node('h3', 'font-extrabold text-lg pt-2', t));
@@ -4762,6 +4819,21 @@ body.signed-out #sideNav{display:none}
             grid.appendChild(b);
           });
           box.appendChild(grid);
+          // Streak and daily goal come from the Memory Lab on this device
+          const today = lab.date === ymd() ? lab.count : 0, streak = lab.lastActive === ymd() || lab.lastActive === ymd(-1) ? lab.streak : 0;
+          let work = [];
+          try { work = (await find('assignments', 'studentId')).filter(a => a.status !== 'submitted'); } catch (err) { /* classroom not set up */ }
+          if (currentAuthUser?.uid !== uid) return;
+          const open = mistakes.filter(m => !m.understood).length, due = dueWords().length;
+          const [advice, page] = work.length ? [`Finish your assignment: ${work[0].title}`, 'classroom']
+            : due ? [`Review ${due} words that are due`, 'flashcards'] : open ? [`Retry ${open} saved mistakes`, 'mistakes']
+            : history.length ? ['Practise your weakest domain', 'set'] : ['Answer your first practice questions', 'set'];
+          const next = button('Next: ' + advice, () => window.goTo(page), 'w-full text-left p-4 rounded-2xl bg-bluebook-blue text-white font-bold panel');
+          box.appendChild(next);
+          const daily = card(); daily.className += ' panel';
+          daily.appendChild(line(`Study streak: ${streak} days. Today: ${today} of ${lab.goal} words.`, 'font-bold text-slate-900'));
+          const meter = node('div', 'grow h-2 rounded-full bg-emerald-500'); meter.style.width = Math.min(100, 100 * today / lab.goal) + '%';
+          daily.appendChild(meter); box.appendChild(daily);
           const panelBox = (title) => { const c = card(); c.className += ' panel'; c.appendChild(line(title, 'font-extrabold text-slate-900')); box.appendChild(c); return c; };
           const skills = panelBox('Performance by domain (weakest first)');
           const rows = [...new Set(history.map(x => x.domain))].map(d => [d, pct(history.filter(x => x.domain === d))]).sort((x, y) => x[1] - y[1]);
@@ -4916,5 +4988,12 @@ body.signed-out #sideNav{display:none}
       console.warn('Firebase initialization skipped:', initErr);
     }
   </script>
+<script>
+[['viewPractice','Vocabulary','Choose the word that best completes each text.'],['viewFlashcards','Flashcards','Recall the meaning, then flip the card to check.'],['viewRoots','Word Roots','Learn word families and match words to meanings.'],['viewSprint','Sprint and Glossary','Quick synonym drills and the full word list.'],['viewLab','Memory Lab','Spaced review, recall typing and your daily goal.']].forEach(([id,title,text])=>{
+  const v=document.getElementById(id); if(!v) return;
+  const d=document.createElement('div'); d.className='pageTitle';
+  d.innerHTML='<h2></h2><p></p>'; d.firstChild.textContent=title; d.lastChild.textContent=text; v.prepend(d);
+});
+</script>
 </body>
 </html>
