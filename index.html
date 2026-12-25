@@ -293,6 +293,9 @@ body.signed-out #sideNav{display:none}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 @media(prefers-reduced-motion:reduce){#loginGate,#loginGate .card{animation:none}}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
 </head>
 <body class="signed-out bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-blue-200">
 
@@ -974,7 +977,7 @@ body.signed-out #sideNav{display:none}
         </div>
         <div id="bankImportView" class="hidden space-y-2">
           <p class="text-sm text-slate-500">Each question: a number (1.), optional "Passage:", the question, choices A) to D) on their own lines, "Answer: B", "Explanation: …". Typed-answer questions have no choices.</p>
-          <input id="impFile" type="file" accept=".pdf,.csv" onchange="readPdf()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
+          <input id="impFile" type="file" accept=".pdf,.csv,.xlsx" onchange="readPdf()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
           <textarea id="impText" rows="12" placeholder="Text from the PDF appears here. Fix it before checking." aria-label="Text to import" oninput="clearImport()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2"><select id="impDomain" aria-label="Domain" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select><input id="impSkill" placeholder="Skill" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><select id="impDifficulty" aria-label="Difficulty" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="medium">Medium</option><option value="easy">Easy</option><option value="hard">Hard</option></select><select id="impPool" aria-label="Used in" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="test">Full tests only</option><option value="practice">Practice and tests</option></select></div>
           <button onclick="checkImport()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Check questions</button> <button onclick="saveImport()" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Save as drafts</button>
@@ -994,6 +997,8 @@ body.signed-out #sideNav{display:none}
           <textarea id="qPassage" rows="4" placeholder="Passage (optional). HTML, tables and SVG graphs work" aria-label="Passage (optional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><textarea id="qPrompt" rows="2" placeholder="Question only. Pasted A) to D) lines move into the choice boxes" aria-label="Question" onchange="splitChoices()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea>
           <div id="qChoices" class="space-y-2"><p class="text-sm font-bold text-slate-500">Type each choice, then tick the correct one.</p><div class="flex items-center gap-2"><b class="w-6 text-slate-900">A</b><textarea id="qChoiceA" rows="2" aria-label="Choice A" placeholder="Choice A" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><label class="text-xs font-bold text-slate-500 flex gap-1"><input type="radio" name="qCorrect" id="qOkA" onchange="pickCorrect('A')"> Correct</label></div><div class="flex items-center gap-2"><b class="w-6 text-slate-900">B</b><textarea id="qChoiceB" rows="2" aria-label="Choice B" placeholder="Choice B" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><label class="text-xs font-bold text-slate-500 flex gap-1"><input type="radio" name="qCorrect" id="qOkB" onchange="pickCorrect('B')"> Correct</label></div><div class="flex items-center gap-2"><b class="w-6 text-slate-900">C</b><textarea id="qChoiceC" rows="2" aria-label="Choice C" placeholder="Choice C" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><label class="text-xs font-bold text-slate-500 flex gap-1"><input type="radio" name="qCorrect" id="qOkC" onchange="pickCorrect('C')"> Correct</label></div><div class="flex items-center gap-2"><b class="w-6 text-slate-900">D</b><textarea id="qChoiceD" rows="2" aria-label="Choice D" placeholder="Choice D" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea><label class="text-xs font-bold text-slate-500 flex gap-1"><input type="radio" name="qCorrect" id="qOkD" onchange="pickCorrect('D')"> Correct</label></div></div>
           <select id="qPool" aria-label="Used in" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="practice">Practice and tests</option><option value="test">Full tests only</option></select>
+          <label class="block text-sm font-bold text-slate-500">Add an image to the passage<input type="file" accept="image/*" onchange="addImage(this)" class="block text-xs"></label>
+          <p class="text-xs text-slate-500">Math: \(x^2\) inside a line, $$\frac{1}{2}$$ on its own line.</p>
           <input id="qAnswer" aria-label="Correct answer" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
           <textarea id="qExplanation" rows="3" placeholder="Explanation" aria-label="Explanation" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea>
           <div id="qPreview" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm"></div>
@@ -3733,6 +3738,8 @@ body.signed-out #sideNav{display:none}
           el.style.whiteSpace = /<[a-z]/i.test(t) ? 'normal' : 'pre-line';
           if (window.DOMPurify) el.innerHTML = DOMPurify.sanitize(t, { FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'] });
           else el.textContent = t;
+          // Math is written as \( ... \) or $$ ... $$, so prices with a single $ stay as text
+          window.renderMathInElement?.(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false });
           return el;
         }
         function node(tag, cls, text) {
@@ -3971,8 +3978,16 @@ body.signed-out #sideNav{display:none}
           const file = $('impFile').files[0];
           if (!file) return;
           window.clearImport();
-          if (/\.csv$/i.test(file.name)) {
-            const rows = parseCsv((await file.text()).replace(/^\uFEFF/, ''));
+          if (/\.(csv|xlsx)$/i.test(file.name)) {
+            let source;
+            if (/xlsx$/i.test(file.name)) {
+              try {
+                const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
+                const book = XLSX.read(await file.arrayBuffer());
+                source = XLSX.utils.sheet_to_csv(book.Sheets[book.SheetNames[0]]);
+              } catch (err) { return say('Could not read this Excel file.'); }
+            } else source = await file.text();
+            const rows = parseCsv(source.replace(/^\uFEFF/, ''));
             const head = (rows.shift() || []).map(x => x.trim().toLowerCase());
             if (!head.includes('question') || !head.includes('answer')) return say('CSV needs question and answer columns.');
             $('impText').value = rows.filter(r => r.some(x => x.trim())).map((r, i) => {
@@ -4263,7 +4278,10 @@ body.signed-out #sideNav{display:none}
             localStorage.removeItem(examKey());
             const run = mine.run || mine.id;
             results.forEach(r => record(r.q, r.answer, r.key, r.right, 'test', `${run}_${r.q.id}`));
-            setDoc(doc(db, 'users', uid, 'results', run), { testId: t.id, title: t.title, rw: score('rw'), math: score('math'), at: serverTimestamp() })
+            // A copy of each question is kept, so later edits do not change this result
+            let review = results.map(r => ({ passage: r.q.passage || '', prompt: r.q.prompt, choices: r.q.choices, answer: r.answer, correct: r.key.answer, explanation: r.key.explanation || '' }));
+            if (new Blob([JSON.stringify(review)]).size > 800000) review = review.map(x => ({ ...x, passage: '(passage too large to keep)' }));
+            setDoc(doc(db, 'users', uid, 'results', run), { testId: t.id, title: t.title, rw: score('rw'), math: score('math'), review, at: serverTimestamp() })
               .catch(() => showToast('Your test result was not saved'));
           } catch (err) {
             console.warn('Scoring failed:', err);
@@ -4390,7 +4408,22 @@ body.signed-out #sideNav{display:none}
           tests.appendChild(line('Test results', 'font-extrabold'));
           if (!results.length) tests.appendChild(line('No finished tests yet.', 'text-sm'));
           results.sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0))
-            .forEach(r => tests.appendChild(line(`${r.at?.toDate?.().toLocaleDateString() || ''} ${r.title}. Reading and Writing: ${r.rw}. Math: ${r.math}.`, 'text-sm')));
+            .forEach(r => {
+              const d = node('details', 'text-sm'), title = node('summary', 'font-bold');
+              title.textContent = `${r.at?.toDate?.().toLocaleDateString() || ''} ${r.title}. Reading and Writing: ${r.rw}. Math: ${r.math}.`;
+              d.appendChild(title);
+              (r.review || []).forEach((q, i) => {
+                const box = card();
+                box.appendChild(line(`Question ${i + 1}`, 'font-bold'));
+                if (q.passage) box.appendChild(node('div', '', q.passage));
+                box.appendChild(node('div', '', q.prompt));
+                q.choices.forEach((c, n) => box.appendChild(node('div', '', `${'ABCD'[n]}. ${c}`)));
+                box.appendChild(line(`Your answer: ${q.answer || 'none'}. Correct: ${q.correct}`, 'font-bold'));
+                box.appendChild(node('div', '', q.explanation));
+                d.appendChild(box);
+              });
+              tests.appendChild(d);
+            });
           panel().appendChild(tests);
         }
         // PROGRESS END
@@ -4430,6 +4463,7 @@ body.signed-out #sideNav{display:none}
           (await getDocs(collection(db, 'roles'))).docs.forEach(d => { roles[d.id] = d.data().role; });
           (await getDocs(collection(db, 'links'))).docs.forEach(d => { links[d.id] = d.data().tutorId; });
           const tutors = [['', 'No tutor'], [me(), 'Me'], ...people.filter(p => roles[p.id] === 'tutor').map(p => [p.id, p.name || p.email])];
+          const off = new Set((await getDocs(collection(db, 'disabled'))).docs.map(d => d.id));
           heading('People');
           people.forEach(p => {
             const box = card();
@@ -4439,6 +4473,13 @@ body.signed-out #sideNav{display:none}
             role.onchange = () => act(async () => { await setDoc(doc(db, 'roles', p.id), { role: role.value }); logIt(`Role of ${p.email} set to ${role.value}`); });
             tutor.onchange = () => act(async () => { await setDoc(doc(db, 'links', p.id), { tutorId: tutor.value }); logIt(`Tutor changed for ${p.email}`); }, false);
             box.appendChild(role); box.appendChild(tutor);
+            const blocked = off.has(p.id);
+            box.appendChild(button(blocked ? 'Reactivate account' : 'Deactivate account', () => confirm(`${blocked ? 'Reactivate' : 'Deactivate'} ${p.email}?`) && act(async () => {
+              const ref = doc(db, 'disabled', p.id);
+              if (blocked) await writeBatch(db).delete(ref).commit();
+              else await setDoc(ref, { at: serverTimestamp() });
+              logIt(`${blocked ? 'Reactivated' : 'Deactivated'} ${p.email}`);
+            })));
             panel().appendChild(box);
           });
         }
@@ -4512,6 +4553,15 @@ body.signed-out #sideNav{display:none}
           const target = inp('Target score (400 to 1600)', 'number', g.target || ''), date = inp('Test date', 'date', g.testDate || ''), plan = inp('My weekly study plan', 'area', g.plan || '');
           if (g.testDate) box.appendChild(line(`${Math.max(0, Math.ceil((new Date(g.testDate) - Date.now()) / 86400000))} days until your test`, 'font-bold'));
           [target, date, plan].forEach(el => box.appendChild(el));
+          const days = inp('Study days per week (1 to 7)', 'number', 5);
+          box.appendChild(days);
+          box.appendChild(button('Suggest a plan from my results', async () => {
+            try {
+              const rows = (await getDocs(collection(db, 'users', me(), 'history'))).docs.map(d => d.data());
+              plan.value = studyPlan(rows, Math.min(7, Math.max(1, Math.floor(days.value) || 5)));
+              showToast('Check the plan, then press Save goal');
+            } catch (err) { showToast('Could not load your results'); }
+          }));
           box.appendChild(button('Save goal', () => act(() => setDoc(ref, { target: Number(target.value) || 0, testDate: date.value, plan: plan.value }))));
           panel().appendChild(box);
         });
@@ -4625,6 +4675,43 @@ body.signed-out #sideNav{display:none}
           if (!rows.length) panel().appendChild(line('Nothing logged yet.'));
         }
 
+        // The image is shrunk and stored inside the question, so no paid file storage is needed
+        window.addImage = async function(input) {
+          const file = input.files[0];
+          if (!file) return;
+          try {
+            const img = await createImageBitmap(file), scale = Math.min(1, 800 / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width * scale; canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const data = canvas.toDataURL('image/jpeg', 0.8);
+            if (data.length > 300000) return say('That image is too detailed. Crop it and try again.');
+            $('qPassage').value += `\n<img src="${data}" alt="Question figure">`;
+            window.previewQuestion();
+          } catch (err) { say('Could not read that image.'); }
+          input.value = '';
+        };
+
+        // Weakest domains come first; domains with no answers yet count as weakest
+        function studyPlan(rows, days) {
+          const rate = (d) => { const list = rows.filter(r => r.domain === d); return list.length ? list.filter(r => r.correct).length / list.length : -1; };
+          const order = [...DOMAINS.rw, ...DOMAINS.math].sort((a, b) => rate(a) - rate(b));
+          const lines = Array.from({ length: days }, (_, i) => `Day ${i + 1}: 10 questions on ${order[i % order.length]}, 10 vocabulary words, review your Mistake Notebook`);
+          return [...lines, 'Weekly checkpoint: one timed test, then check My progress'].join('\n');
+        }
+
+        async function checkDisabled(user) {
+          if (!user) return;
+          try {
+            if ((await getDoc(doc(db, 'disabled', user.uid))).exists()) {
+              alert('This account has been deactivated. Contact your tutor or admin.');
+              await signOut(auth);
+            }
+          } catch (err) { console.warn('Status check failed:', err); }
+        }
+
         async function loadRole(user) {
           const el = document.getElementById('profileRole');
           window.currentRole = 'student';
@@ -4661,6 +4748,7 @@ body.signed-out #sideNav{display:none}
 
           loadRole(currentAuthUser);
           setSignedIn(user);
+          checkDisabled(user);
           saveProfile(user);
           loadState(); // only this account's (or the guest's) saved copy
           if (!user) {
