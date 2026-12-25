@@ -296,9 +296,9 @@ body.signed-out #sideNav{display:none}
 </head>
 <body class="signed-out bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-blue-200">
 
-<nav id="sideNav" aria-label="Sections" class="bg-bluebook-navy text-white"><b class="hidden md:block px-3 py-2 text-lg">SAT Mastery</b><button onclick="goTo('home')">Home</button><button onclick="goTo('practice')">Vocab questions</button><button onclick="goTo('flashcards')">Flashcards</button><button onclick="goTo('roots')">Word roots</button><button onclick="goTo('sprint')">Sprint</button><button onclick="goTo('lab')">Lab</button><button onclick="goTo('bank')">Question Bank</button><button onclick="goTo('set')">Practice</button><button onclick="goTo('tests')">Tests</button><button onclick="goTo('mistakes')">Mistake Notebook</button><button onclick="goTo('progress')">My progress</button><button onclick="goTo('classroom')">Classroom</button><button onclick="goTo('resources')">Resources</button><button id="sideAdmin" class="hidden" onclick="goTo('admin')">Admin page</button></nav>
+<nav id="sideNav" aria-label="Sections" class="bg-bluebook-navy text-white"><b class="hidden md:block px-3 py-2 text-lg">SAT Mastery</b><button onclick="goTo('home')">Home</button><button onclick="goTo('practice')">Vocab questions</button><button onclick="goTo('flashcards')">Flashcards</button><button onclick="goTo('roots')">Word roots</button><button onclick="goTo('sprint')">Sprint</button><button onclick="goTo('lab')">Lab</button><button onclick="goTo('bank')">Question Bank</button><button onclick="goTo('set')">Practice</button><button onclick="goTo('tests')">Tests</button><button onclick="goTo('mistakes')">Mistake Notebook</button><button onclick="goTo('progress')">My progress</button><button onclick="goTo('classroom')">Classroom</button><button onclick="goTo('resources')">Resources</button><button id="sideLog" class="hidden" onclick="goTo('log')">Activity log</button><button id="sideAdmin" class="hidden" onclick="goTo('admin')">Admin page</button></nav>
   <div id="homeModal" class="fixed inset-x-0 top-0 bg-slate-100 z-40 hidden overflow-y-auto p-5"><div class="max-w-4xl mx-auto space-y-4">
-    <h1 id="homeHello" class="text-2xl font-extrabold text-slate-900">Welcome</h1><p id="homeStats" class="text-slate-500"></p>
+    <h1 id="homeHello" class="text-2xl font-extrabold text-slate-900">Welcome</h1><p id="homeStats" class="text-slate-500"></p><div id="homeNews" class="space-y-2"></div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"><button onclick="goTo('practice')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Vocab questions</b><span class="text-sm text-slate-500">Questions built from the word list</span></button><button onclick="goTo('flashcards')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Flashcards</b><span class="text-sm text-slate-500">Review words with cards</span></button><button onclick="goTo('bank')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Question Bank</b><span class="text-sm text-slate-500">Browse by domain and difficulty</span></button><button onclick="goTo('set')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Practice</b><span class="text-sm text-slate-500">Make a random set</span></button><button onclick="goTo('tests')" class="p-5 rounded-2xl bg-white border border-slate-200 text-left shadow-xs hover:border-bluebook-blue"><b class="block text-slate-900">Tests</b><span class="text-sm text-slate-500">Timed four-module tests</span></button></div></div></div>
   <div id="progressModal" class="fixed inset-x-0 top-0 bg-slate-100 z-40 hidden overflow-y-auto p-5"><div id="pgBody" class="max-w-3xl mx-auto space-y-3 text-slate-900"></div></div>
   <div id="loginGate" class="fixed inset-0 flex items-center justify-center p-4" style="z-index:48">
@@ -957,7 +957,7 @@ body.signed-out #sideNav{display:none}
     <div class="bg-white w-full h-full max-w-6xl flex flex-col shadow-2xl overflow-hidden">
       <div class="bg-bluebook-navy text-white px-5 py-4 flex items-center justify-between"><h3 class="font-extrabold text-lg">Question Bank</h3>
         <button onclick="closeBank()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/10 text-white font-bold">✕</button></div>
-      <nav class="flex flex-wrap gap-2 px-5 pt-3"><button onclick="adminGo('accounts')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Accounts</button><button onclick="adminGo('questions')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Questions</button><button onclick="adminGo('full')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Full tests</button><button onclick="adminGo('import')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Import PDF</button></nav>
+      <nav class="flex flex-wrap gap-2 px-5 pt-3"><button onclick="adminGo('accounts')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Accounts</button><button onclick="adminGo('questions')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Questions</button><button onclick="adminGo('full')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Full tests</button><button onclick="adminGo('import')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Import file</button></nav>
       <div class="p-5 overflow-y-auto">
         <div id="bankStatus" role="status" class="text-sm font-bold text-slate-500 mb-2"></div>
         <div id="bankListView" class="space-y-3">
@@ -974,7 +974,7 @@ body.signed-out #sideNav{display:none}
         </div>
         <div id="bankImportView" class="hidden space-y-2">
           <p class="text-sm text-slate-500">Each question: a number (1.), optional "Passage:", the question, choices A) to D) on their own lines, "Answer: B", "Explanation: …". Typed-answer questions have no choices.</p>
-          <input id="impFile" type="file" accept="application/pdf" onchange="readPdf()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
+          <input id="impFile" type="file" accept=".pdf,.csv" onchange="readPdf()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
           <textarea id="impText" rows="12" placeholder="Text from the PDF appears here. Fix it before checking." aria-label="Text to import" oninput="clearImport()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2"><select id="impDomain" aria-label="Domain" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></select><input id="impSkill" placeholder="Skill" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><select id="impDifficulty" aria-label="Difficulty" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="medium">Medium</option><option value="easy">Easy</option><option value="hard">Hard</option></select><select id="impPool" aria-label="Used in" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"><option value="test">Full tests only</option><option value="practice">Practice and tests</option></select></div>
           <button onclick="checkImport()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Check questions</button> <button onclick="saveImport()" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Save as drafts</button>
@@ -1009,7 +1009,7 @@ body.signed-out #sideNav{display:none}
         <h3 id="adminTitle" class="font-extrabold text-lg">Admin dashboard</h3>
         <button onclick="closeAdmin()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
       </div>
-      <nav class="flex flex-wrap gap-2 px-5 pt-3"><button onclick="adminGo('accounts')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Accounts</button><button onclick="adminGo('questions')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Questions</button><button onclick="adminGo('full')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Full tests</button><button onclick="adminGo('import')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Import PDF</button></nav>
+      <nav class="flex flex-wrap gap-2 px-5 pt-3"><button onclick="adminGo('accounts')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Accounts</button><button onclick="adminGo('questions')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Questions</button><button onclick="adminGo('full')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Full tests</button><button onclick="adminGo('import')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Import file</button></nav>
       <div class="p-5 space-y-3 overflow-y-auto">
         <div class="grid grid-cols-2 gap-3 text-center">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div id="adminTotal" class="font-extrabold text-xl text-slate-900">0</div><div class="text-xs text-slate-500">Accounts</div></div>
@@ -3648,11 +3648,13 @@ body.signed-out #sideNav{display:none}
           $('homeHello').textContent = `Welcome, ${currentAuthUser?.displayName || currentAuthUser?.email || ''}`;
           $('homeStats').textContent = `${n} vocabulary words mastered`;
           show($('homeModal'), true);
+          reminders();
         }
         window.goTo = function(name) {
           window.closePractice(); window.closeExam(); window.closeBank(); window.closeAdmin(); hideHome(); hideProgress();
           if (name === 'home') return goHome();
           if (name === 'resources') return openPanel('Study resources', [], () => drawResources().catch(classFail));
+          if (name === 'log') return openPanel('Activity log', [], () => drawLog().catch(classFail));
           if (name === 'classroom') return openPanel('Classroom', [], () => drawClassroom().catch(classFail));
           if (name === 'mistakes') return openPanel('Mistake Notebook', ['mistakes'], drawMistakes);
           if (name === 'progress') return openPanel('My progress', ['history', 'results'], drawProgress);
@@ -3667,6 +3669,7 @@ body.signed-out #sideNav{display:none}
           show($('loginGate'), !user);
           $('loginGate').classList[user ? 'remove' : 'add']('flex');
           show($('sideAdmin'), false);
+          show($('sideLog'), false);
           hideProgress();
           if (user) goHome(); else hideHome();
         }
@@ -3708,6 +3711,7 @@ body.signed-out #sideNav{display:none}
           say('Saving…');
           try {
             await batch.commit();
+            logIt(`Question saved as ${status}: ${question.prompt.slice(0, 60)}`);
             if (currentAuthUser?.uid !== uid) return;
             editingId = null;
             await loadBank();
@@ -3938,6 +3942,7 @@ body.signed-out #sideNav{display:none}
               await batch.commit();
               done++;
             }
+            logIt(`Bulk ${action}: ${done} questions`);
             showToast(`${done} done, ${rows.length - done} skipped`);
           } catch (err) {
             console.warn('Bulk action failed:', err);
@@ -3966,6 +3971,18 @@ body.signed-out #sideNav{display:none}
           const file = $('impFile').files[0];
           if (!file) return;
           window.clearImport();
+          if (/\.csv$/i.test(file.name)) {
+            const rows = parseCsv((await file.text()).replace(/^\uFEFF/, ''));
+            const head = (rows.shift() || []).map(x => x.trim().toLowerCase());
+            if (!head.includes('question') || !head.includes('answer')) return say('CSV needs question and answer columns.');
+            $('impText').value = rows.filter(r => r.some(x => x.trim())).map((r, i) => {
+              const v = (name) => (r[head.indexOf(name)] || '').trim();
+              const choices = ['a', 'b', 'c', 'd'].filter(c => v(c)).map(c => `${c.toUpperCase()}) ${v(c)}`);
+              const stem = v('passage') ? `Passage: ${v('passage')}\nQuestion: ${v('question')}` : v('question');
+              return [`${i + 1}. ${stem}`, ...choices, `Answer: ${v('answer')}`, `Explanation: ${v('explanation')}`].join('\n');
+            }).join('\n\n');
+            return say('Check the text, then press Check questions.');
+          }
           say('Reading PDF…');
           try {
             const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/build/';
@@ -4055,6 +4072,7 @@ body.signed-out #sideNav{display:none}
               n++;
             }
             window.clearImport(); $('impText').value = '';
+            logIt(`Imported ${n} draft questions`);
             showToast(`${n} drafts saved`);
             await loadBank();
           } catch (err) {
@@ -4110,6 +4128,7 @@ body.signed-out #sideNav{display:none}
           const ref = $('fPick').value ? doc(db, 'tests', $('fPick').value) : doc(collection(db, 'tests'));
           try {
             await setDoc(ref, { title, modules, points: { easy: +$('ptEasy').value || 30, medium: +$('ptMedium').value || 20, hard: +$('ptHard').value || 10 }, questionIds: ids, status, updatedAt: serverTimestamp() });
+            logIt(`Full test saved as ${status}: ${title}`);
             await showFull();
             showToast(status === 'published' ? 'Full test published' : 'Draft saved');
           } catch (err) { say('Not saved. Check the Firestore rules.'); }
@@ -4417,8 +4436,8 @@ body.signed-out #sideNav{display:none}
             box.appendChild(line(`${p.name || ''} ${p.email || ''}`, 'font-bold text-sm'));
             const role = choose([['student', 'Student'], ['tutor', 'Tutor'], ['contentEditor', 'Content Editor']], roles[p.id] || 'student');
             const tutor = choose(tutors, links[p.id] || '');
-            role.onchange = () => act(() => setDoc(doc(db, 'roles', p.id), { role: role.value }));
-            tutor.onchange = () => act(() => setDoc(doc(db, 'links', p.id), { tutorId: tutor.value }), false);
+            role.onchange = () => act(async () => { await setDoc(doc(db, 'roles', p.id), { role: role.value }); logIt(`Role of ${p.email} set to ${role.value}`); });
+            tutor.onchange = () => act(async () => { await setDoc(doc(db, 'links', p.id), { tutorId: tutor.value }); logIt(`Tutor changed for ${p.email}`); }, false);
             box.appendChild(role); box.appendChild(tutor);
             panel().appendChild(box);
           });
@@ -4441,6 +4460,12 @@ body.signed-out #sideNav{display:none}
           if (teaching) box.appendChild(line(`Response: ${a.response || 'none yet'}`, 'text-sm'));
           else if (a.feedback) box.appendChild(line(`Feedback: ${a.feedback}`, 'text-sm font-bold'));
           box.appendChild(field);
+          if (!teaching && a.testId) box.appendChild(button('Open the attached test', async () => {
+            if (a.testKind === 'full') return window.goTo('tests');
+            await window.goTo('set');
+            $('pTest').value = a.testId; $('pCount').value = '';
+            window.startPractice();
+          }));
           box.appendChild(button(teaching ? 'Save feedback' : 'Submit', () => act(() => setDoc(ref, teaching ? { feedback: field.value } : { response: field.value, status: 'submitted' }, { merge: true }))));
           return box;
         }
@@ -4451,14 +4476,22 @@ body.signed-out #sideNav{display:none}
             heading('New assignment');
             const form = card();
             if (students.length) {
-              const who = choose(students.map(s => [s.id, s.name || s.email]), students[0].id);
+              const who = choose([...students.map(s => [s.id, s.name || s.email]), ['*', 'All my students']], students[0].id);
+              const tests = (await getDocs(query(collection(db, 'tests'), where('status', '==', 'published')))).docs.map(d => ({ ...d.data(), id: d.id }));
+              const attach = choose([['', 'No test attached'], ...tests.map(t => [t.id, t.title])], '');
               const title = inp('Title'), text = inp('Instructions', 'area'), due = inp('Deadline', 'date');
               const out = node('div', 'text-sm');
-              [who, title, text, due].forEach(el => form.appendChild(el));
-              form.appendChild(button('Assign', () => title.value.trim() && act(() => setDoc(doc(collection(db, 'assignments')), {
-                studentId: who.value, studentName: students.find(s => s.id === who.value).name || '', tutorId: me(),
-                title: title.value.trim(), instructions: text.value, due: due.value, status: 'assigned' }))));
-              form.appendChild(button('Show student progress', () => studentProgress(who.value, out)));
+              [who, title, text, due, attach].forEach(el => form.appendChild(el));
+              form.appendChild(button('Assign', () => title.value.trim() && act(async () => {
+                const test = tests.find(t => t.id === attach.value);
+                logIt(`Assignment created: ${title.value.trim().slice(0, 80)}`);
+                for (const s of students.filter(x => who.value === '*' || x.id === who.value)) {
+                  await setDoc(doc(collection(db, 'assignments')), { studentId: s.id, studentName: s.name || '', tutorId: me(),
+                    title: title.value.trim(), instructions: text.value, due: due.value, status: 'assigned',
+                    testId: test?.id || '', testKind: test ? (test.modules ? 'full' : 'set') : '' });
+                }
+              })));
+              form.appendChild(button('Show student progress', () => who.value === '*' ? showToast('Choose one student') : studentProgress(who.value, out)));
               form.appendChild(out);
             } else form.appendChild(line('No students are assigned to you yet.'));
             panel().appendChild(form);
@@ -4540,6 +4573,58 @@ body.signed-out #sideNav{display:none}
           if (!rows.length) panel().appendChild(line('No resources yet.'));
         }
         // SESSIONS END
+        // Reminders are worked out from current records each time, so none are duplicated
+        async function reminders() {
+          const box = $('homeNews'), uid = currentAuthUser?.uid;
+          box.textContent = '';
+          try {
+            const teacher = staff();
+            const [work, meets] = await Promise.all([find('assignments', teacher ? 'tutorId' : 'studentId'), find('sessions', teacher ? 'tutorId' : 'studentId')]);
+            if (currentAuthUser?.uid !== uid) return;
+            const news = teacher
+              ? work.filter(a => a.status === 'submitted' && !a.feedback).map(a => `${a.studentName || 'A student'} submitted ${a.title}`)
+              : work.filter(a => a.status !== 'submitted').map(a => `To do: ${a.title}${a.due ? ', due ' + a.due : ''}`)
+                  .concat(work.filter(a => a.feedback).map(a => `Feedback on ${a.title}`));
+            const now = Date.now();
+            meets.filter(s => new Date(s.when) > now).forEach(s => news.push(`Session: ${s.title}, ${s.when.replace('T', ' ')}`));
+            box.textContent = '';
+            news.slice(0, 8).forEach(text => {
+              const b = node('button', 'block w-full text-left p-3 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-900');
+              b.textContent = text; b.onclick = () => window.goTo('classroom');
+              box.appendChild(b);
+            });
+          } catch (err) { console.warn('Reminders failed:', err); }
+        }
+
+        function parseCsv(text) {
+          const rows = [[]];
+          let cell = '', quoted = false;
+          for (let i = 0; i < text.length; i++) {
+            const c = text[i];
+            if (quoted) {
+              if (c !== '"') cell += c;
+              else if (text[i + 1] === '"') { cell += '"'; i++; }
+              else quoted = false;
+            } else if (c === '"') quoted = true;
+            else if (c === ',') { rows[rows.length - 1].push(cell); cell = ''; }
+            else if (c === '\n') { rows[rows.length - 1].push(cell.replace(/\r$/, '')); cell = ''; rows.push([]); }
+            else cell += c;
+          }
+          rows[rows.length - 1].push(cell);
+          return rows;
+        }
+        // Records who did what. A failed log never blocks the action itself.
+        function logIt(action) {
+          if (!currentAuthUser) return;
+          setDoc(doc(collection(db, 'log')), { by: currentAuthUser.uid, who: currentAuthUser.email || '', action: action.slice(0, 200), at: serverTimestamp() })
+            .catch(err => console.warn('Log failed:', err));
+        }
+        async function drawLog() {
+          const rows = (await getDocs(collection(db, 'log'))).docs.map(d => d.data()).sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0));
+          rows.slice(0, 200).forEach(r => panel().appendChild(line(`${r.at?.toDate?.().toLocaleString() || ''}  ${r.who}: ${r.action}`, 'text-sm border-b border-slate-200 py-1')));
+          if (!rows.length) panel().appendChild(line('Nothing logged yet.'));
+        }
+
         async function loadRole(user) {
           const el = document.getElementById('profileRole');
           window.currentRole = 'student';
@@ -4557,7 +4642,8 @@ body.signed-out #sideNav{display:none}
             window.currentRole = role;
             el.textContent = `Role: ${ROLE_NAMES[role]}`;
             el.classList.remove('hidden');
-            if (role === 'superAdmin') { show($('adminOpenBtn'), true); show($('sideAdmin'), true); }
+            if (role === 'superAdmin') { show($('adminOpenBtn'), true); show($('sideAdmin'), true); show($('sideLog'), true); }
+            reminders();
             if (isEditor() && role !== 'superAdmin') show($('bankOpenBtn'), true);
           } catch (err) {
             console.warn('Role check failed:', err);
