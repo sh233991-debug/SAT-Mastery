@@ -340,7 +340,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
 <nav id="sideNav" aria-label="Sections" class="bg-bluebook-navy text-white"><b class="hidden md:flex items-center gap-2 px-2 py-2 text-lg"><svg class="w-8 h-8" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#0b1f4d"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#lgC)"/><path class="logo-line" d="M9 35V19l10 10 9-13 3 5 7-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="39" cy="12" r="4" fill="#fbbf24"/></svg><span class="lbl">SAT Mastery</span></b><button onclick="toggleSide()" aria-label="Collapse or expand menu" id="sideToggle">☰ <span class="lbl">Collapse</span></button><button data-page="home" title="Dashboard" onclick="goTo('home')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg><span class="lbl">Dashboard</span></button><div class="grp">Learn</div><button data-page="practice" title="Vocabulary" onclick="goTo('practice')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span class="lbl">Vocabulary</span></button><button data-page="flashcards" title="Flashcards" onclick="goTo('flashcards')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h14v12H3zM7 3h14v12"/></svg><span class="lbl">Flashcards</span></button><button data-page="roots" title="Word Roots" onclick="goTo('roots')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M12 11L6 6M12 15l6-6"/></svg><span class="lbl">Word Roots</span></button><button data-page="lab" title="Memory Lab" onclick="goTo('lab')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6M10 3v7l-5 10h14l-5-10V3"/></svg><span class="lbl">Memory Lab</span></button><button data-page="sprint" title="Sprint and Glossary" onclick="goTo('sprint')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-13h-7z"/></svg><span class="lbl">Sprint and Glossary</span></button><div class="grp">Practice</div><button data-page="set" title="Practice Center" onclick="goTo('set')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zm0 5v4l3 2"/></svg><span class="lbl">Practice Center</span></button><button data-page="bank" title="Question Bank" onclick="goTo('bank')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16"/></svg><span class="lbl">Question Bank</span></button><div class="grp">Tests</div><button data-page="tests" title="Mock Exams" onclick="goTo('tests')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6"/></svg><span class="lbl">Mock Exams</span></button><div class="grp">My Progress</div><button data-page="progress" title="Analytics" onclick="goTo('progress')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M12 20V4M20 20v-7"/></svg><span class="lbl">Analytics</span></button><button data-page="mistakes" title="Mistake Notebook" onclick="goTo('mistakes')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="lbl">Mistake Notebook</span></button><div class="grp">Class</div><button data-page="classroom" title="Classroom and Assigned" onclick="goTo('classroom')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5zM6 11v6c4 3 8 3 12 0v-6"/></svg><span class="lbl">Classroom and Assigned</span></button><button data-page="resources" title="Resources" onclick="goTo('resources')" ><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5c4-2 6 0 8 1 2-1 4-3 8-1v14c-4-2-6 0-8 1-2-1-4-3-8-1z"/></svg><span class="lbl">Resources</span></button><button data-page="log" title="Activity log" onclick="goTo('log')" id="sideLog" class="hidden"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h14M5 9h14M5 14h9M5 19h9"/></svg><span class="lbl">Activity log</span></button><button data-page="admin" title="Admin page" onclick="goTo('admin')" id="sideAdmin" class="hidden"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg><span class="lbl">Admin page</span></button></nav>
   <div id="mobileBar" class="bg-bluebook-navy text-white"><button onclick="goTo('home')">Home</button><button onclick="goTo('practice')">Learn</button><button onclick="goTo('set')">Practice</button><button onclick="goTo('tests')">Tests</button><button onclick="document.getElementById('sideNav').classList.toggle('open')">Menu</button></div>
   <div id="homeModal" class="fixed inset-x-0 top-0 bg-slate-100 z-40 hidden overflow-y-auto p-5"><div class="max-w-4xl mx-auto space-y-4">
-    <h1 id="homeHello" class="text-2xl font-extrabold text-slate-900">Welcome</h1><p id="homeStats" class="text-slate-500"></p><div id="homeNews" class="space-y-2"></div>
+    <h1 id="homeHello" class="text-2xl font-extrabold text-slate-900">Welcome</h1><div id="homeNews" class="space-y-2"></div>
     <div id="homeDash" class="space-y-4"></div></div></div>
   <div id="progressModal" class="fixed inset-x-0 top-0 bg-slate-100 z-40 hidden overflow-y-auto p-5"><div id="pgBody" class="max-w-3xl mx-auto space-y-3 text-slate-900"></div></div>
   <div id="loginGate" class="fixed inset-0 flex items-center justify-center p-4" style="z-index:48">
@@ -3720,9 +3720,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
         // NAVIGATION
         const hideHome = () => show($('homeModal'), false);
         function goHome() {
-          const n = appState.masteredIds.length;
           $('homeHello').textContent = `Welcome, ${currentAuthUser?.displayName || currentAuthUser?.email || ''}`;
-          $('homeStats').textContent = `${n} vocabulary words mastered`;
           show($('homeModal'), true);
           reminders();
           dashboard();
@@ -4910,14 +4908,16 @@ html:not(.dark) .text-slate-400{color:#64748b}
           } catch (err) { console.warn('Status check failed:', err); }
         }
 
+        let drawing = 0;
         async function dashboard() {
+          const turn = ++drawing;
           const uid = currentAuthUser?.uid, box = $('homeDash');
           if (!uid) return;
           const load = async (name) => { try { return await mine(name); } catch (err) { return []; } };
           const [history, results, mistakes] = await Promise.all(['history', 'results', 'mistakes'].map(load));
           let goal = {};
           try { goal = (await getDoc(doc(db, 'goals', uid))).data() || {}; } catch (err) { /* no goal yet */ }
-          if (currentAuthUser?.uid !== uid) return;
+          if (currentAuthUser?.uid !== uid || turn !== drawing) return;
           box.textContent = '';
           const pct = (list) => Math.round(100 * list.filter(x => x.correct).length / list.length);
           const total = VOCAB_DATA.length, words = appState.masteredIds.length;
@@ -4940,7 +4940,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           const today = lab.date === ymd() ? lab.count : 0, streak = lab.lastActive === ymd() || lab.lastActive === ymd(-1) ? lab.streak : 0;
           let work = [];
           try { work = (await find('assignments', 'studentId')).filter(a => a.status !== 'submitted'); } catch (err) { /* classroom not set up */ }
-          if (currentAuthUser?.uid !== uid) return;
+          if (currentAuthUser?.uid !== uid || turn !== drawing) return;
           const open = mistakes.filter(m => !m.understood).length, due = dueWords().length;
           const [advice, page] = work.length ? [`Finish your assignment: ${work[0].title}`, 'classroom']
             : due ? [`Review ${due} words that are due`, 'flashcards'] : open ? [`Retry ${open} saved mistakes`, 'mistakes']
@@ -5209,6 +5209,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
             appState = combine(cloudData);
             localStorage.setItem(getStorageKey(), JSON.stringify(appState));
             applyRestoredState();
+            if (!$('homeModal').classList.contains('hidden')) dashboard();
             window.saveCloudProgress(user.uid, appState);
           };
 
@@ -5235,6 +5236,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
               appState = combine(remote);
               localStorage.setItem(getStorageKey(), JSON.stringify(appState));
               applyRestoredState();
+              if (!$('homeModal').classList.contains('hidden')) dashboard();
             }
             setSyncStatus('synced', 'Synced to Cloud');
           }, (err) => {
