@@ -1,0 +1,11 @@
+#smDiag{position:fixed;inset:0;z-index:57;background:#f8fafc;color:#0f172a;overflow-y:auto}
+#smDiag header{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#0f2242;color:#fff;padding:10px 16px}
+#smDiag header button{border-color:#64748b;margin:0}
+#smDiag main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:12px}
+.dg-cols{display:grid;gap:16px}@media(min-width:800px){.dg-cols.two{grid-template-columns:1fr 1fr}.dg-cols.two>:first-child{max-height:65vh;overflow-y:auto}}
+.dg-choice{display:flex;gap:10px;width:100%;text-align:left;padding:12px;margin:8px 0;border:2px solid #cbd5e1;border-radius:12px;min-height:48px}
+.dg-choice[aria-pressed=true]{border-color:#1d4ed8;background:#dbeafe}
+.dg-nav{display:flex;flex-wrap:wrap;gap:6px}.dg-nav button{min-width:44px;height:40px;border:2px dashed #94a3b8;border-radius:8px;font-weight:700}
+.dg-nav button.done{border-style:solid;background:#e2e8f0}.dg-nav button[aria-current=true]{border-color:#1d4ed8;border-style:solid}
+#smDiag input{width:100%;padding:10px;border:2px solid #cbd5e1;border-radius:10px;font-size:16px;background:transparent;color:inherit}
+.dark #smDiag{background:#0f172a;color:#e2e8f0}.dark .dg-choice[aria-pressed=true],.dark .dg-nav button.done{background:#1e3a8a}

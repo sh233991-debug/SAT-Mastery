@@ -73,7 +73,7 @@
     const quick = card(box, 'Quick actions');
     let paused = false; try { paused = !!localStorage.getItem(`sat_exam_${uid}`); } catch (e) { /* storage blocked */ }
     if (paused) btn(quick, 'Continue mock exam', () => goTo('tests'), true);
-    [['Start practice', 'set'], ['Mock and diagnostic tests', 'tests'], ['Vocabulary', 'practice'], ['Review mistakes', 'mistakes'], ['Assignments', 'classroom'], ['Study planner', 'classroom']].forEach(([t, p]) => btn(quick, t, () => goTo(p)));
+    [['Start practice', 'set'], ['Diagnostic test', 'diagnostic'], ['Mock exams', 'tests'], ['Vocabulary', 'practice'], ['Review mistakes', 'mistakes'], ['Assignments', 'classroom'], ['Study planner', 'classroom']].forEach(([t, p]) => btn(quick, t, () => goTo(p)));
 
     const two = el('div', 'sm-two', undefined, box);
     const todo = card(two, 'Today’s study plan');
