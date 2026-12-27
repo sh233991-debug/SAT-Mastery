@@ -336,6 +336,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
 @media(min-width:768px){#bankModal>div,#adminModal>div{display:grid;grid-template-columns:200px 1fr;grid-template-rows:auto minmax(0,1fr)}#bankModal>div>div:first-child,#adminModal>div>div:first-child{grid-column:1/-1}.adminNav{flex-direction:column;flex-wrap:nowrap;border-right:1px solid #cbd5e1;overflow-y:auto}#bankModal nav.adminNav button,#adminModal nav.adminNav button{border-bottom:0;border-left:3px solid transparent;text-align:left}#bankModal nav.adminNav button[aria-current=true],#adminModal nav.adminNav button[aria-current=true]{border-left-color:#2563eb}}</style>
 <link rel="stylesheet" href="dashboard.css">
 <link rel="stylesheet" href="diagnostic.css">
+<link rel="stylesheet" href="practice.css">
 </head>
 <body class="signed-out bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-blue-200">
 
@@ -3739,6 +3740,8 @@ html:not(.dark) .text-slate-400{color:#64748b}
         window.goTo = function(name) {
           setActive(name);
           window.SMDiagnostic?.close();
+          window.SMPractice?.close();
+          if (name === 'set' && window.SMPractice) return window.SMPractice.open();
           if (name === 'diagnostic') return window.SMDiagnostic?.open();
           window.closePractice(); window.closeExam(); window.closeBank(); window.closeAdmin(); hideHome(); hideProgress();
           if (name === 'home') return goHome();
@@ -3762,6 +3765,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           hideProgress();
           window.SMDashboard?.reset();
           window.SMDiagnostic?.reset();
+          window.SMPractice?.reset();
           if (user) { setActive('home'); goHome(); } else hideHome();
         }
 
@@ -4491,13 +4495,13 @@ html:not(.dark) .text-slate-400{color:#64748b}
         // PROGRESS START
         const stripped = (t) => String(t).replace(/<[^>]*>/g, ' ').slice(0, 90);
         // Saves one scored answer: history for progress, and the notebook when it is wrong
-        async function record(q, answer, key, right, source, id) {
+        async function record(q, answer, key, right, source, id, extra) {
           const uid = currentAuthUser?.uid;
           if (!uid) return;
           const info = { section: q.section, domain: q.domain, skill: q.skill || '', difficulty: q.difficulty || 'medium' };
           try {
             await setDoc(id ? doc(db, 'users', uid, 'history', id) : doc(collection(db, 'users', uid, 'history')),
-              { ...info, correct: right, source, at: serverTimestamp() });
+              { ...info, ...extra, correct: right, source, at: serverTimestamp() });
             if (!right) await setDoc(doc(db, 'users', uid, 'mistakes', q.id), { ...info, type: q.type, passage: q.passage || '', prompt: q.prompt,
               choices: q.choices || [], answer, correct: key.answer, explanation: key.explanation || '', attempts: increment(1), understood: false, at: serverTimestamp() }, { merge: true });
           } catch (err) {
@@ -4704,9 +4708,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           if (a.testKind === 'vocab') box.appendChild(vocabList(Number(a.testId.split(':')[1]), teaching));
           if (!teaching && a.testId && a.testKind !== 'vocab') box.appendChild(button('Open the attached test', async () => {
             if (a.testKind === 'full') return window.goTo('tests');
-            await window.goTo('set');
-            $('pTest').value = a.testId; $('pCount').value = '';
-            window.startPractice();
+            return window.SMPractice?.open({ set: a.testId });
           }));
           box.appendChild(button(teaching ? 'Save feedback' : 'Submit', () => act(() => setDoc(ref, teaching ? { feedback: field.value } : { response: field.value, status: 'submitted' }, { merge: true }))));
           return box;
@@ -5250,5 +5252,6 @@ document.addEventListener('click', e => {
 <script src="onboarding.js"></script>
 <script src="dashboard.js"></script>
 <script src="diagnostic.js"></script>
+<script src="practice.js"></script>
 </body>
 </html>

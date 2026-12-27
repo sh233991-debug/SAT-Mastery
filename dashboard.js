@@ -46,8 +46,8 @@
     const today = day();
     let plan = goal.days?.[today]?.tasks;
     const studyDay = (goal.studyDays || [0, 1, 2, 3, 4, 5, 6]).includes(new Date().getDay());
-    const addPlan = async () => { plan = makeTasks(goal, history, mistakes, openWork); (goal.days ||= {})[today] = { tasks: plan }; await save({ days: { [today]: { tasks: plan } } }); };
-    if (!plan && goal.onboarded && studyDay && !failed) { try { await addPlan(); } catch (e) { failed = true; } }
+    const addPlan = async () => { plan = { ...makeTasks(goal, history, mistakes, openWork), ...plan }; (goal.days ||= {})[today] = { tasks: plan }; await save({ days: { [today]: { tasks: plan } } }); };
+    if (!plan?.vocab && goal.onboarded && studyDay && !failed) { try { await addPlan(); } catch (e) { failed = true; } }
     if (stale()) return;
     box.replaceChildren();
     const name = goal.name || SM.name();

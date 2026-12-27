@@ -184,7 +184,7 @@
       const s = tally(items.filter(x => x.domain === d));
       const label = s.pct < 60 ? 'Weak' : s.pct < 80 ? 'Needs more practice' : s.n < 3 ? 'Too few questions to judge' : 'Strong';
       const row = el('div', 'sm-row', `${d}: ${label}`, rec);
-      if (s.pct < 80) { weak.push(d); btn(row, 'Practise', async () => { close(); await goTo('set'); const pickDomain = document.getElementById('pDomain'); if (pickDomain) { pickDomain.value = d; window.startPractice(); } }); }
+      if (s.pct < 80) { weak.push(d); btn(row, 'Practise', async () => { close(); window.SMPractice?.open({ domain: d }); }); }
     });
     if (weak.length) btn(rec, 'Add to my study plan', async (e) => {
       const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
