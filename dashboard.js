@@ -46,7 +46,7 @@
     const today = day();
     let plan = goal.days?.[today]?.tasks;
     const studyDay = (goal.studyDays || [0, 1, 2, 3, 4, 5, 6]).includes(new Date().getDay());
-    const addPlan = async () => { plan = { ...makeTasks(goal, history, mistakes, openWork), ...plan }; (goal.days ||= {})[today] = { tasks: plan }; await save({ days: { [today]: { tasks: plan } } }); };
+    const addPlan = async () => { plan = { ...(window.SMPlanner ? SMPlanner.generate({ goal, history, mistakes, work: openWork, date: today }) : makeTasks(goal, history, mistakes, openWork)), ...plan }; (goal.days ||= {})[today] = { tasks: plan }; await save({ days: { [today]: { tasks: plan } } }); };
     if (!plan?.vocab && goal.onboarded && studyDay && !failed) { try { await addPlan(); } catch (e) { failed = true; } }
     if (stale()) return;
     box.replaceChildren();
@@ -56,7 +56,8 @@
 
     const week = Array.from({ length: 7 }, (_, i) => day(i)), before = Array.from({ length: 7 }, (_, i) => day(i + 7));
     const inDays = (set) => history.filter(r => set.includes(dateOf(r)));
-    const doneOn = (d) => Object.values(goal.days?.[d]?.tasks || {}).filter(t => t.done).length;
+    const tasksOn = (d) => Object.values(goal.days?.[d]?.tasks || {}).filter(t => !t.moved);
+    const doneOn = (d) => tasksOn(d).filter(t => t.done).length;
     const active = (d) => doneOn(d) > 0 || history.some(r => dateOf(r) === d);
     let streak = 0; for (let i = active(today) ? 0 : 1; i < 366 && active(day(i)); i++) streak++;
     const minutes = Object.values(goal.time || {}).reduce((a, b) => a + b, 0);
@@ -73,28 +74,31 @@
     const quick = card(box, 'Quick actions');
     let paused = false; try { paused = !!localStorage.getItem(`sat_exam_${uid}`); } catch (e) { /* storage blocked */ }
     if (paused) btn(quick, 'Continue mock exam', () => goTo('tests'), true);
-    [['Start practice', 'set'], ['Diagnostic test', 'diagnostic'], ['Mock exams', 'tests'], ['Vocabulary', 'practice'], ['Review mistakes', 'mistakes'], ['Assignments', 'classroom'], ['Study planner', 'classroom']].forEach(([t, p]) => btn(quick, t, () => goTo(p)));
+    [['Start practice', 'set'], ['Diagnostic test', 'diagnostic'], ['Mock exams', 'tests'], ['Vocabulary', 'practice'], ['Review mistakes', 'mistakes'], ['Assignments', 'classroom'], ['Study planner', 'planner']].forEach(([t, p]) => btn(quick, t, () => goTo(p)));
 
     const two = el('div', 'sm-two', undefined, box);
     const todo = card(two, 'Today’s study plan');
-    const entries = Object.entries(plan || {});
+    const entries = Object.entries(plan || {}).filter(([, t]) => !t.moved);
     if (entries.length) {
       bar(todo, `${doneOn(today)} of ${entries.length} done`, Math.round(100 * doneOn(today) / entries.length));
       entries.forEach(([id, t]) => {
         const row = el('div', 'sm-row', undefined, todo), label = el('label', '', undefined, row), check = el('input', '', undefined, label);
         check.type = 'checkbox'; check.checked = !!t.done; label.append(` ${t.title} (${t.min} min)`);
         check.onchange = async () => { t.done = check.checked; try { await save({ days: { [today]: { tasks: { [id]: { done: t.done } } } } }); } catch (e) { t.done = !t.done; } render(); };
-        btn(row, 'Open', () => goTo(t.page));
+        btn(row, 'Open', () => window.SMPlanner ? SMPlanner.go(t) : goTo(t.page));
       });
     } else {
       el('p', 'sm-dim', goal.onboarded ? 'No tasks today. This is not one of your study days.' : 'Finish your profile to get a daily plan.', todo);
       if (goal.onboarded) btn(todo, 'Add tasks anyway', async () => { try { await addPlan(); render(); } catch (e) { el('p', 'sm-dim', 'Could not save.', todo); } });
     }
-    const unfinished = week.slice(1).flatMap(d => Object.values(goal.days?.[d]?.tasks || {}).filter(t => !t.done).map(t => ({ ...t, d })));
+    const unfinished = week.slice(1).flatMap(d => tasksOn(d).filter(t => !t.done).map(t => ({ ...t, d })));
+    if (goal.notify !== false && entries.some(([, t]) => !t.done)) el('p', 'sm-dim', 'Reminder: you have study tasks left today.', todo);
     if (unfinished.length) { el('div', 'sm-dim', `Unfinished from the last 6 days: ${unfinished.length}`, todo); unfinished.slice(0, 3).forEach(t => btn(todo, `${t.d.slice(5)}: ${t.title}`, () => goTo(t.page))); }
     if (goal.plan) el('p', 'sm-dim', `My notes: ${goal.plan}`, todo).style.whiteSpace = 'pre-line';
 
     const activity = card(two, 'This week');
+    const weekTasks = Array.from({ length: new Date().getDay() + 1 }, (_, i) => tasksOn(day(i))).flat();
+    el('div', 'sm-row', `Plan this week: ${weekTasks.filter(t => t.done).length} of ${weekTasks.length} tasks done`, activity);
     const counts = week.concat(before).map(d => history.filter(r => dateOf(r) === d).length).reverse(), top = Math.max(1, ...counts);
     el('div', 'sm-dim', 'Questions answered per day, last 14 days', activity);
     const chart = el('div', 'sm-chart', undefined, activity); chart.setAttribute('role', 'img'); chart.setAttribute('aria-label', `Daily questions, oldest first: ${counts.join(', ')}`);

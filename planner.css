@@ -1,0 +1,8 @@
+#smPlan{position:fixed;inset:0;z-index:57;background:#f8fafc;color:#0f172a;overflow-y:auto}
+#smPlan header{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#0f2242;color:#fff;padding:10px 16px}
+#smPlan header button{border-color:#64748b;margin:0}
+#smPlan main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:12px}
+#smPlan label{font-size:13px;font-weight:700;display:block;min-width:0}
+#smPlan select,#smPlan input:not([type=checkbox]){width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:transparent;color:inherit}
+.dark #smPlan{background:#0f172a;color:#e2e8f0}.dark #smPlan option{background:#1e293b}
+.pl-week{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));align-items:start}.pl-today{border:2px solid #2563eb}.pl-task{border-top:1px solid #e2e8f0;padding:8px 0;font-size:14px;overflow-wrap:anywhere}
