@@ -1,0 +1,8 @@
+#smClass{position:fixed;inset:0;z-index:57;background:#f8fafc;color:#0f172a;overflow-y:auto}
+#smClass header{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#0f2242;color:#fff;padding:10px 16px}
+#smClass header button{border-color:#64748b;margin:0}
+#smClass main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:12px}
+#smClass label{font-size:13px;font-weight:700;display:block;min-width:0}
+#smClass select,#smClass input:not([type=checkbox]){width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:transparent;color:inherit}
+.dark #smClass{background:#0f172a;color:#e2e8f0}.dark #smClass option{background:#1e293b}
+#smClass textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:transparent;color:inherit}

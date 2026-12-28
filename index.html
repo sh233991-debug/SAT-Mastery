@@ -340,6 +340,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
 <link rel="stylesheet" href="mistakes.css">
 <link rel="stylesheet" href="analytics.css">
 <link rel="stylesheet" href="planner.css">
+<link rel="stylesheet" href="classroom.css">
 </head>
 <body class="signed-out bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-blue-200">
 
@@ -3742,6 +3743,8 @@ html:not(.dark) .text-slate-400{color:#64748b}
         }
         window.goTo = function(name) {
           setActive(name);
+          window.SMClassroom?.close();
+          if (name === 'classroom' && window.SMClassroom) return window.SMClassroom.open();
           window.SMPlanner?.close();
           if (name === 'planner') return window.SMPlanner?.open();
           window.SMDiagnostic?.close();
@@ -3778,6 +3781,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           window.SMMistakes?.reset();
           window.SMAnalytics?.reset();
           window.SMPlanner?.reset();
+          window.SMClassroom?.reset();
           if (user) { setActive('home'); goHome(); } else hideHome();
         }
 
@@ -4939,7 +4943,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
         }
 
         // The dashboard lives in dashboard.js; this gives it the signed-in user's database tools
-        window.SM = { rich, record, serverTimestamp, db, doc, getDoc, setDoc, getDocs, collection, query, where, increment,
+        window.SM = { onSnapshot, writeBatch, people: () => openPanel('People and roles', [], () => drawClassroom().catch(classFail)), rich, record, serverTimestamp, db, doc, getDoc, setDoc, getDocs, collection, query, where, increment,
           uid: () => currentAuthUser?.uid, name: () => currentAuthUser?.displayName || currentAuthUser?.email || '',
           role: () => window.currentRole, words: () => appState.masteredIds.length, due: () => dueWords().length };
         function dashboard() {
@@ -5277,5 +5281,6 @@ document.addEventListener('click', e => {
 <script src="mistakes.js"></script>
 <script src="analytics.js"></script>
 <script src="planner.js"></script>
+<script src="classroom.js"></script>
 </body>
 </html>
