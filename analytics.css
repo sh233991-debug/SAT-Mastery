@@ -1,0 +1,7 @@
+#smStats{position:fixed;inset:0;z-index:57;background:#f8fafc;color:#0f172a;overflow-y:auto}
+#smStats header{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#0f2242;color:#fff;padding:10px 16px}
+#smStats header button{border-color:#64748b;margin:0}
+#smStats main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:12px}
+#smStats label{font-size:13px;font-weight:700;display:block;min-width:0}
+#smStats select,#smStats input:not([type=checkbox]){width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:transparent;color:inherit}
+.dark #smStats{background:#0f172a;color:#e2e8f0}.dark #smStats option{background:#1e293b}

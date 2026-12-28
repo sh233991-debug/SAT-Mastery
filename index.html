@@ -338,6 +338,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
 <link rel="stylesheet" href="diagnostic.css">
 <link rel="stylesheet" href="practice.css">
 <link rel="stylesheet" href="mistakes.css">
+<link rel="stylesheet" href="analytics.css">
 </head>
 <body class="signed-out bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-blue-200">
 
@@ -3743,6 +3744,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           window.SMDiagnostic?.close();
           window.SMPractice?.close();
           window.SMMistakes?.close();
+          window.SMAnalytics?.close();
           if (name === 'set' && window.SMPractice) return window.SMPractice.open();
           if (name === 'diagnostic') return window.SMDiagnostic?.open();
           window.closePractice(); window.closeExam(); window.closeBank(); window.closeAdmin(); hideHome(); hideProgress();
@@ -3752,6 +3754,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           if (name === 'classroom') return openPanel('Classroom', [], () => drawClassroom().catch(classFail));
           if (name === 'mistakes' && window.SMMistakes) return addOldVocabMistakes().then(() => window.SMMistakes.open());
           if (name === 'mistakes') return addOldVocabMistakes().then(() => openPanel('Mistake Notebook', ['mistakes'], drawMistakes));
+          if (name === 'progress' && window.SMAnalytics) return window.SMAnalytics.open();
           if (name === 'progress') return openPanel('My progress', ['history', 'results'], drawProgress);
           if (name === 'bank' || name === 'set') return window.openPractice(name);
           if (name === 'tests') return window.openTests();
@@ -3770,6 +3773,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           window.SMDiagnostic?.reset();
           window.SMPractice?.reset();
           window.SMMistakes?.reset();
+          window.SMAnalytics?.reset();
           if (user) { setActive('home'); goHome(); } else hideHome();
         }
 
@@ -4505,7 +4509,8 @@ html:not(.dark) .text-slate-400{color:#64748b}
           const info = { section: q.section, domain: q.domain, skill: q.skill || '', difficulty: q.difficulty || 'medium' };
           try {
             await setDoc(id ? doc(db, 'users', uid, 'history', id) : doc(collection(db, 'users', uid, 'history')),
-              { ...info, qid: q.id, session: extra?.session || '', seconds: extra?.seconds || 0, correct: right, source, at: serverTimestamp() });
+              { ...info, qid: q.id, session: extra?.session || '', seconds: extra?.seconds || 0, correct: right, blank: !String(answer || '').trim(), source, at: serverTimestamp() });
+            window.SMAnalytics?.stale();
             if (!right) await saveMistake(uid, q, info, answer, key, source, extra);
           } catch (err) {
             console.warn('Progress save failed:', err);
@@ -5266,5 +5271,6 @@ document.addEventListener('click', e => {
 <script src="diagnostic.js"></script>
 <script src="practice.js"></script>
 <script src="mistakes.js"></script>
+<script src="analytics.js"></script>
 </body>
 </html>

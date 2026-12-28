@@ -70,7 +70,7 @@
     const domains = () => fill(f.domain, [['', 'All domains'], ...(f.section.value ? DOMAINS[f.section.value] : [...DOMAINS.rw, ...DOMAINS.math]).map(d => [d, d])]);
     const skills = () => fill(f.skill, [['', 'All skills'], ...[...new Set(data.questions.filter(q => !f.domain.value || q.domain === f.domain.value).map(q => q.skill).filter(Boolean))].sort().map(s => [s, s])]);
     const count = () => { found.textContent = `${matches().length} questions match.`; };
-    domains(); if (preset.domain) f.domain.value = preset.domain; if (preset.set) { f.set.value = preset.set; f.count.value = data.sets.find(s => s.id === preset.set)?.questionIds.length || 10; } skills(); count();
+    domains(); if (preset.domain) f.domain.value = preset.domain; if (preset.set) { f.set.value = preset.set; f.count.value = data.sets.find(s => s.id === preset.set)?.questionIds.length || 10; } skills(); if (preset.skill) f.skill.value = preset.skill; count();
     f.section.onchange = () => { domains(); skills(); count(); }; f.domain.onchange = () => { skills(); count(); };
     [f.set, f.skill, f.difficulty, f.type].forEach(s => { s.onchange = count; });
     btn(form, 'Generate practice set', () => {
