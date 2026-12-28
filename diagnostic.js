@@ -148,7 +148,7 @@
       if (new Blob([JSON.stringify(review)]).size > 800000) review = items.map(x => ({ ...x, passage: '(passage too large to keep)' }));
       const result = { kind: 'diagnostic', type: mine.type, title: TYPES[mine.type][0], rw: summary(items.filter(x => x.section === 'rw')), math: summary(items.filter(x => x.section === 'math')), seconds: mine.used.reduce((a, b) => a + (b || 0), 0), review };
       await SM.setDoc(SM.doc(SM.db, 'users', uid, 'results', mine.id), { ...result, at: SM.serverTimestamp() });
-      items.forEach(x => SM.record(x, x.answer, { answer: x.correct, explanation: x.explanation }, x.right, 'diagnostic', `${mine.id}_${x.id}`));
+      items.forEach(x => SM.record(x, x.answer, { answer: x.correct, explanation: x.explanation }, x.right, 'diagnostic', `${mine.id}_${x.id}`, { title: TYPES[mine.type][0] }));
       drop(); report({ ...result, at: null });
     } catch (e) {
       console.warn('Diagnostic scoring failed:', e);

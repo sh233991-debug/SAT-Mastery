@@ -38,7 +38,9 @@
     if (!SM.uid()) return;
     bank(); owner = SM.uid(); run = null; frame('Practice Center'); el('p', '', 'Loading…', body);
     try { await load(); } catch (e) { body.replaceChildren(); el('p', '', 'Could not load. Check your connection.', body); btn(body, 'Try again', () => open(preset)); return; }
-    if (SM.uid() === owner && document.getElementById('smPrac')) setup(preset);
+    if (SM.uid() !== owner || !document.getElementById('smPrac')) return;
+    if (preset.ids) { const chosen = data.questions.filter(q => preset.ids.includes(q.id)); if (start(chosen, chosen.length, false, false)) return; }
+    setup(preset);
   }
 
   function setup(preset) {
@@ -139,6 +141,11 @@
       el('h3', '', item.correct ? 'Correct' : `Incorrect. Correct answer: ${item.key.answer}`, side);
       el('div', 'sm-dim', `${q.domain} · ${q.skill || 'No skill set'} · ${q.difficulty || 'medium'}`, side);
       rich(side, item.key.explanation || 'No explanation was added.');
+      if (!item.correct && data.goal.autoSave === false) btn(side, 'Add to Mistake Notebook', async (e) => {
+        e.target.disabled = true;
+        await SM.record(q, item.answer, item.key, false, 'practice', `${run.id}_${run.i}`, { session: run.id, seconds: item.seconds, force: true });
+        e.target.textContent = 'Added';
+      });
     } else btn(side, 'Submit answer', async (e) => {
       if (!item.answer.trim()) { status.textContent = 'Choose or type an answer first.'; return; }
       e.target.disabled = true; bank();
