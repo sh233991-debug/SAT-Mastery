@@ -342,6 +342,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
 <link rel="stylesheet" href="planner.css">
 <link rel="stylesheet" href="classroom.css">
 <link rel="stylesheet" href="vocab.css">
+<link rel="stylesheet" href="content.css">
 </head>
 <body class="signed-out bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-blue-200">
 
@@ -1004,7 +1005,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
     <div class="bg-white w-full h-full max-w-6xl flex flex-col shadow-2xl overflow-hidden">
       <div class="bg-bluebook-navy text-white px-5 py-4 flex items-center justify-between"><h3 class="font-extrabold text-lg">Question Bank</h3>
         <button onclick="closeBank()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/10 text-white font-bold">✕</button></div>
-      <nav class="adminNav"><button onclick="adminGo('overview')">Overview</button><button onclick="adminGo('questions')">Question Bank</button><button onclick="adminGo('new')">Add question</button><button onclick="adminGo('import')">Import questions</button><button onclick="adminGo('full')">Exam builder</button><button onclick="adminGo('accounts')">Students</button><button onclick="goTo('classroom')">Assignments</button><button onclick="goTo('resources')">Resources</button><button onclick="goTo('log')">Activity log</button><button onclick="adminGo('help')">Help</button></nav>
+      <nav class="adminNav"><button onclick="adminGo('overview')">Overview</button><button onclick="adminGo('questions')">Question Bank</button><button onclick="SMContent.question()">Question Creator</button><button onclick="SMContent.passages()">Passage Manager</button><button onclick="adminGo('import')">Import questions</button><button onclick="adminGo('full')">Exam builder</button><button onclick="adminGo('accounts')">Students</button><button onclick="goTo('classroom')">Assignments</button><button onclick="goTo('resources')">Resources</button><button onclick="goTo('log')">Activity log</button><button onclick="adminGo('help')">Help</button></nav>
       <div class="p-5 overflow-y-auto">
         <p id="bankHelp" class="text-sm text-slate-500 mb-2"></p><div id="bankStatus" role="status" class="text-sm font-bold text-slate-500 mb-2"></div>
         <div id="bankListView" class="space-y-3">
@@ -1059,7 +1060,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           <input id="qAnswer" aria-label="Correct answer" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm">
           <textarea id="qExplanation" rows="3" placeholder="Explanation" aria-label="Explanation" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm"></textarea>
           <div id="qPreview" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm"></div>
-          <div class="flex flex-wrap gap-2 py-2 sticky bottom-0 bg-white"><button onclick="duplicateQuestion()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Duplicate</button><button onclick="publishNext()" class="py-2 px-4 rounded-xl font-bold text-sm bg-emerald-600 text-white">Publish and add next</button><button onclick="showBankList()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Back</button><button onclick="previewQuestion()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Preview</button><button id=qSaveDraft onclick="saveQuestion('draft')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Save draft</button><button id=qPublish onclick="saveQuestion('published')" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Publish</button><button id=qArchive onclick="saveQuestion('archived')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Archive</button></div>
+          <div class="flex flex-wrap gap-2 py-2 sticky bottom-0 bg-white"><button onclick="advancedEdit()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Advanced editor</button><button onclick="duplicateQuestion()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Duplicate</button><button onclick="publishNext()" class="py-2 px-4 rounded-xl font-bold text-sm bg-emerald-600 text-white">Publish and add next</button><button onclick="showBankList()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Back</button><button onclick="previewQuestion()" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Preview</button><button id=qSaveDraft onclick="saveQuestion('draft')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Save draft</button><button id=qPublish onclick="saveQuestion('published')" class="py-2 px-4 rounded-xl font-bold text-sm bg-bluebook-blue text-white">Publish</button><button id=qArchive onclick="saveQuestion('archived')" class="py-2 px-4 rounded-xl font-bold text-sm bg-slate-50 border border-slate-200 text-slate-900">Archive</button></div>
         </div>
       </div>
     </div>
@@ -1071,7 +1072,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
         <h3 id="adminTitle" class="font-extrabold text-lg">Admin dashboard</h3>
         <button onclick="closeAdmin()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
       </div>
-      <nav class="adminNav"><button onclick="adminGo('overview')">Overview</button><button onclick="adminGo('questions')">Question Bank</button><button onclick="adminGo('new')">Add question</button><button onclick="adminGo('import')">Import questions</button><button onclick="adminGo('full')">Exam builder</button><button onclick="adminGo('accounts')">Students</button><button onclick="goTo('classroom')">Assignments</button><button onclick="goTo('resources')">Resources</button><button onclick="goTo('log')">Activity log</button><button onclick="adminGo('help')">Help</button></nav>
+      <nav class="adminNav"><button onclick="adminGo('overview')">Overview</button><button onclick="adminGo('questions')">Question Bank</button><button onclick="SMContent.question()">Question Creator</button><button onclick="SMContent.passages()">Passage Manager</button><button onclick="adminGo('import')">Import questions</button><button onclick="adminGo('full')">Exam builder</button><button onclick="adminGo('accounts')">Students</button><button onclick="goTo('classroom')">Assignments</button><button onclick="goTo('resources')">Resources</button><button onclick="goTo('log')">Activity log</button><button onclick="adminGo('help')">Help</button></nav>
       <div class="p-5 space-y-3 overflow-y-auto">
         <div class="grid grid-cols-2 gap-3 text-center">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div id="adminTotal" class="font-extrabold text-xl text-slate-900">0</div><div class="text-xs text-slate-500">Accounts</div></div>
@@ -3786,6 +3787,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           window.SMPlanner?.reset();
           window.SMClassroom?.reset();
           window.SMVocab?.reset();
+          window.SMContent?.reset();
           if (user) { setActive('home'); goHome(); } else hideHome();
         }
 
@@ -3820,8 +3822,8 @@ html:not(.dark) .text-slate-400{color:#64748b}
           const uid = currentAuthUser.uid;
           const ref = editingId ? doc(db, 'questions', editingId) : doc(collection(db, 'questions'));
           const batch = writeBatch(db); // question and answer save together or not at all
-          batch.set(ref, { ...question, status, updatedBy: uid, updatedAt: serverTimestamp() });
-          batch.set(doc(db, 'answerKeys', ref.id), key);
+          batch.set(ref, { ...question, status, updatedBy: uid, updatedAt: serverTimestamp() }, { merge: true });
+          batch.set(doc(db, 'answerKeys', ref.id), key, { merge: true });
           bankBusy = true;
           say('Saving…');
           try {
@@ -4947,7 +4949,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
         }
 
         // The dashboard lives in dashboard.js; this gives it the signed-in user's database tools
-        window.SM = { onSnapshot, writeBatch, people: () => openPanel('People and roles', [], () => drawClassroom().catch(classFail)), rich, record, serverTimestamp, db, doc, getDoc, setDoc, getDocs, collection, query, where, increment,
+        window.SM = { reloadBank: () => { bank = []; editingId = null; }, onSnapshot, writeBatch, people: () => openPanel('People and roles', [], () => drawClassroom().catch(classFail)), rich, record, serverTimestamp, db, doc, getDoc, setDoc, getDocs, collection, query, where, increment,
           uid: () => currentAuthUser?.uid, name: () => currentAuthUser?.displayName || currentAuthUser?.email || '',
           role: () => window.currentRole, words: () => appState.masteredIds.length, due: () => dueWords().length };
         function dashboard() {
@@ -5087,6 +5089,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           });
         }
 
+        window.advancedEdit = () => window.SMContent?.question(editingId);
         window.duplicateQuestion = function() {
           editingId = null;
           show($('qArchive'), false);
@@ -5287,5 +5290,6 @@ document.addEventListener('click', e => {
 <script src="planner.js"></script>
 <script src="classroom.js"></script>
 <script src="vocab.js"></script>
+<script src="content.js"></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+#smContent{position:fixed;inset:0;z-index:57;background:#f8fafc;color:#0f172a;overflow-y:auto}
+#smContent header{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#0f2242;color:#fff;padding:10px 16px}
+#smContent header button{border-color:#64748b;margin:0}
+#smContent main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:12px}
+#smContent label{font-size:13px;font-weight:700;display:block;min-width:0}
+#smContent select,#smContent input:not([type=checkbox]){width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:transparent;color:inherit}
+.dark #smContent{background:#0f172a;color:#e2e8f0}.dark #smContent option{background:#1e293b}
+.ct-tools{position:sticky;top:52px;z-index:1;display:flex;flex-wrap:wrap;gap:4px;background:inherit;padding:6px 0}.ct-tools button{margin:0;padding:6px 10px}
+.ct-area{min-height:64px;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:16px;overflow-x:auto;background:#fff;color:#0f172a}
+.ct-area table,#smContent .qhtml table{border-collapse:collapse}.ct-area td,#smContent .qhtml td{border:1px solid #94a3b8;padding:4px 12px}
+#smContent img{max-width:100%;height:auto}#smContent figure{margin:8px auto;text-align:center}
+#smContent textarea{width:100%;min-height:120px;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:monospace;background:transparent;color:inherit}
