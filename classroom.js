@@ -119,14 +119,25 @@
     const who = checks(d, 'Students', data.students.map(s => [s.id, s.name || s.email]));
     const batches = [...new Set(VOCAB_DATA.map(w => w.batch))];
     const what = choose(d, 'Type', [['custom|', 'Custom homework'], ...data.tests.map(t => [`${t.modules ? 'full' : 'set'}|${t.id}`, `${t.modules ? 'Mock exam' : 'Practice set'}: ${t.title}`]),
-      ...batches.map(n => [`vocab|batch:${n}`, `Vocabulary batch ${n}`]), ...data.resources.map(r => [`resource|${r.id}`, `Resource: ${r.title}`])]);
+      ...batches.map(n => [`vocab|batch:${n}`, `Vocabulary batch ${n}`]), ['vocab|words', 'Vocabulary: words I choose'], ...data.resources.map(r => [`resource|${r.id}`, `Resource: ${r.title}`])]);
+    const wordList = input(d, 'Words, separated by commas (only for words I choose)', 'area');
     const title = input(d, 'Title'), text = input(d, 'Instructions', 'area'), due = input(d, 'Due date', 'date'), status = note(d);
     btn(d, 'Assign', (e) => {
-      const ids = picked(who), [testKind, testId] = what.value.split('|');
+      const ids = picked(who); let [testKind, testId] = what.value.split('|');
+      if (testId === 'words') {
+        const names = wordList.value.split(',').map(x => x.trim().toLowerCase()).filter(Boolean), found = VOCAB_DATA.filter(w => names.includes(w.word.toLowerCase()));
+        if (!found.length || found.length < new Set(names).size) { status.textContent = 'Some words are not in the list. Check the spelling.'; return; }
+        testId = 'words:' + found.map(w => w.id).join(',');
+      }
       if (!ids.length || !title.value.trim()) { status.textContent = 'Choose a student and add a title.'; return; }
       e.target.disabled = true;
       act(status, async () => { for (const studentId of ids) await put(['assignments', fresh()], { studentId, studentName: nameOf(studentId), tutorId: me, title: title.value.trim(), instructions: text.value, due: due.value, status: 'assigned', testKind: testKind === 'custom' ? '' : testKind, testId, createdAt: SM.serverTimestamp() }, false); }, open);
     }, true);
+  }
+  function vocabWords(id) {
+    const [kind, value = ''] = String(id).split(':');
+    const ids = value.split(',').map(Number);
+    return VOCAB_DATA.filter(w => kind === 'batch' ? w.batch === ids[0] : ids.includes(w.id));
   }
   function assignment(parent, a) {
     const box = el('div', 'sm-row', undefined, parent); box.style.display = 'block';
@@ -134,7 +145,8 @@
     el('b', '', `${a.title}: ${a.status}${late ? ', overdue' : ''}${a.due ? `, due ${a.due}` : ''}${staff ? `, ${a.studentName}` : ''}`, box);
     if (a.instructions) el('p', '', a.instructions, box);
     if (a.testKind === 'resource') data.resources.filter(r => r.id === a.testId).forEach(r => link(box, r));
-    if (a.testKind === 'vocab') { const n = Number(a.testId.split(':')[1]), d = el('details', '', undefined, box); el('summary', '', `Vocabulary batch ${n}`, d); VOCAB_DATA.filter(w => w.batch === n).forEach(w => el('div', '', `${w.word}: ${w.meaning}`, d)); }
+    const words = a.testKind === 'vocab' ? vocabWords(a.testId) : [];
+    if (words.length) { const d = el('details', '', undefined, box); el('summary', '', `Vocabulary: ${words.length} words`, d); words.forEach(w => el('div', '', `${w.word}: ${w.meaning}`, d)); }
     const status = note(box);
     if (staff) {
       if (a.response) el('p', '', `Response: ${a.response}`, box);
@@ -148,10 +160,16 @@
           status.textContent = rows.length ? `${rows.filter(r => r.correct).length} of ${rows.length} answers correct since assigned.` : 'No answers yet.';
         }
       }));
+      if (words.length) btn(box, 'Show review progress', () => act(status, async () => {}, async () => {
+        const since = a.createdAt?.seconds || 0, wanted = new Set(words.map(w => 'vocab_' + w.id));
+        const rows = (await list(SM.collection(SM.db, 'users', a.studentId, 'history'))).filter(h => wanted.has(h.qid) && (h.at?.seconds || 0) >= since);
+        status.textContent = `${new Set(rows.map(h => h.qid)).size} of ${words.length} words reviewed, ${rows.filter(h => h.correct).length} of ${rows.length} answers correct.`;
+      }));
       const fb = input(box, 'Feedback', 'area', a.feedback || '');
       btn(box, 'Save feedback', () => act(status, () => put(['assignments', a.id], { feedback: fb.value })));
     } else {
       if (a.feedback) el('p', '', `Feedback: ${a.feedback}`, box);
+      if (words.length) btn(box, 'Review these words', () => { close(); window.SMVocab.open({ ids: words.map(w => w.id) }); });
       if (a.testKind === 'full') btn(box, 'Open mock exams', () => { close(); window.goTo('tests'); });
       if (a.testKind === 'set') btn(box, 'Open practice set', () => { close(); window.SMPractice.open({ set: a.testId }); });
       const answer = input(box, 'Your answer or note', 'area', a.response || '');
