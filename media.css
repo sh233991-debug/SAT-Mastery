@@ -1,0 +1,4 @@
+.md-panel{position:sticky;bottom:0;z-index:3;background:#fff;color:#0f172a;border:2px solid #2563eb;border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:end}
+.md-panel label{font-size:12px;font-weight:700}.md-panel input,.md-panel select{display:block;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;max-width:100%;background:#fff;color:#0f172a}
+.md-panel .sm-btn{margin:0}.md-panel textarea{min-height:60px!important}.md-wide{flex:1 1 220px}.md-panel img{max-width:100%}
+#smContent .ct-area img.md-on{outline:3px solid #2563eb}

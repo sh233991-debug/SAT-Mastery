@@ -39,6 +39,7 @@
       const [r, c] = String(prompt('Rows x columns', '3x2') || '').split(/x/i).map(n => Math.min(12, Math.floor(Number(n))));
       if (r > 0 && c > 0) insert(`<table><tbody>${`<tr>${'<td>&nbsp;</td>'.repeat(c)}</tr>`.repeat(r)}</tbody></table><p><br></p>`);
     }).onmousedown = (e) => e.preventDefault();
+    btn(bar, 'Graph', () => window.SMMedia?.graph(insert, bar)).onmousedown = (e) => e.preventDefault();
     const file = el('input', '', undefined, el('label', '', 'Add image or graph', bar)); file.type = 'file'; file.accept = 'image/*';
     file.onchange = async () => {
       try {
