@@ -343,6 +343,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
 <link rel="stylesheet" href="classroom.css">
 <link rel="stylesheet" href="vocab.css">
 <link rel="stylesheet" href="content.css">
+<link rel="stylesheet" href="bank.css">
 </head>
 <body class="signed-out bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-blue-200">
 
@@ -1005,7 +1006,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
     <div class="bg-white w-full h-full max-w-6xl flex flex-col shadow-2xl overflow-hidden">
       <div class="bg-bluebook-navy text-white px-5 py-4 flex items-center justify-between"><h3 class="font-extrabold text-lg">Question Bank</h3>
         <button onclick="closeBank()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/10 text-white font-bold">✕</button></div>
-      <nav class="adminNav"><button onclick="adminGo('overview')">Overview</button><button onclick="adminGo('questions')">Question Bank</button><button onclick="SMContent.question()">Question Creator</button><button onclick="SMContent.passages()">Passage Manager</button><button onclick="adminGo('import')">Import questions</button><button onclick="adminGo('full')">Exam builder</button><button onclick="adminGo('accounts')">Students</button><button onclick="goTo('classroom')">Assignments</button><button onclick="goTo('resources')">Resources</button><button onclick="goTo('log')">Activity log</button><button onclick="adminGo('help')">Help</button></nav>
+      <nav class="adminNav"><button onclick="adminGo('overview')">Overview</button><button onclick="SMBank.open()">Question Bank</button><button onclick="SMContent.question()">Question Creator</button><button onclick="SMContent.passages()">Passage Manager</button><button onclick="adminGo('import')">Import questions</button><button onclick="adminGo('full')">Exam builder</button><button onclick="adminGo('accounts')">Students</button><button onclick="goTo('classroom')">Assignments</button><button onclick="goTo('resources')">Resources</button><button onclick="goTo('log')">Activity log</button><button onclick="adminGo('help')">Help</button></nav>
       <div class="p-5 overflow-y-auto">
         <p id="bankHelp" class="text-sm text-slate-500 mb-2"></p><div id="bankStatus" role="status" class="text-sm font-bold text-slate-500 mb-2"></div>
         <div id="bankListView" class="space-y-3">
@@ -1072,7 +1073,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
         <h3 id="adminTitle" class="font-extrabold text-lg">Admin dashboard</h3>
         <button onclick="closeAdmin()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
       </div>
-      <nav class="adminNav"><button onclick="adminGo('overview')">Overview</button><button onclick="adminGo('questions')">Question Bank</button><button onclick="SMContent.question()">Question Creator</button><button onclick="SMContent.passages()">Passage Manager</button><button onclick="adminGo('import')">Import questions</button><button onclick="adminGo('full')">Exam builder</button><button onclick="adminGo('accounts')">Students</button><button onclick="goTo('classroom')">Assignments</button><button onclick="goTo('resources')">Resources</button><button onclick="goTo('log')">Activity log</button><button onclick="adminGo('help')">Help</button></nav>
+      <nav class="adminNav"><button onclick="adminGo('overview')">Overview</button><button onclick="SMBank.open()">Question Bank</button><button onclick="SMContent.question()">Question Creator</button><button onclick="SMContent.passages()">Passage Manager</button><button onclick="adminGo('import')">Import questions</button><button onclick="adminGo('full')">Exam builder</button><button onclick="adminGo('accounts')">Students</button><button onclick="goTo('classroom')">Assignments</button><button onclick="goTo('resources')">Resources</button><button onclick="goTo('log')">Activity log</button><button onclick="adminGo('help')">Help</button></nav>
       <div class="p-5 space-y-3 overflow-y-auto">
         <div class="grid grid-cols-2 gap-3 text-center">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div id="adminTotal" class="font-extrabold text-xl text-slate-900">0</div><div class="text-xs text-slate-500">Accounts</div></div>
@@ -3745,6 +3746,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
         }
         window.goTo = function(name) {
           setActive(name);
+          window.SMBank?.close();
           window.SMVocab?.close();
           if (name === 'mastery') return window.SMVocab?.open();
           window.SMClassroom?.close();
@@ -3788,6 +3790,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           window.SMClassroom?.reset();
           window.SMVocab?.reset();
           window.SMContent?.reset();
+          window.SMBank?.reset();
           if (user) { setActive('home'); goHome(); } else hideHome();
         }
 
@@ -5291,5 +5294,6 @@ document.addEventListener('click', e => {
 <script src="classroom.js"></script>
 <script src="vocab.js"></script>
 <script src="content.js"></script>
+<script src="bank.js"></script>
 </body>
 </html>
