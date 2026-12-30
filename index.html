@@ -345,6 +345,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
 <link rel="stylesheet" href="content.css">
 <link rel="stylesheet" href="bank.css">
 <link rel="stylesheet" href="media.css">
+<link rel="stylesheet" href="builder.css">
 </head>
 <body class="signed-out bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-blue-200">
 
@@ -3748,6 +3749,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
         window.goTo = function(name) {
           setActive(name);
           window.SMBank?.close();
+          window.SMTests?.close();
           window.SMVocab?.close();
           if (name === 'mastery') return window.SMVocab?.open();
           window.SMClassroom?.close();
@@ -3792,6 +3794,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           window.SMVocab?.reset();
           window.SMContent?.reset();
           window.SMBank?.reset();
+          window.SMTests?.reset();
           if (user) { setActive('home'); goHome(); } else hideHome();
         }
 
@@ -4085,6 +4088,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
         };
 
         window.adminGo = async function(tab) {
+          if (tab === 'full' && window.SMTests) { window.closeAdmin(); window.closeBank(); return window.SMTests.open(); }
           window.closeAdmin(); window.closeBank();
           if (tab === 'accounts') return window.openAdmin();
           await window.openBank();
@@ -4394,7 +4398,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           $('exTitle').textContent = 'Timed full tests'; $('exTime').textContent = '';
           const body = $('exBody'); body.textContent = '';
           if (!fullTests.length) body.appendChild(node('p', '', 'No full tests are published yet.'));
-          fullTests.forEach(t => { if (t.description) body.appendChild(node('p', 'text-sm', t.description.replace(/</g, '&lt;'))); body.appendChild(button(`${t.title}: ${t.modules.length} modules, ${t.modules.reduce((a, m) => a + m.minutes, 0)} minutes`, () => {
+          fullTests.forEach(t => { [t.description, t.instructions].forEach(x => { if (x) body.appendChild(node('p', 'text-sm', x.replace(/</g, '&lt;'))); }); body.appendChild(button(`${t.title}: ${t.modules.length} modules, ${t.modules.reduce((a, m) => a + m.minutes, 0)} minutes`, () => {
             exam = { id: t.id, run: `${t.id}_${Date.now()}`, m: 0, i: 0, answers: {}, ends: 0, flags: {}, out: {} }; keep(); renderExam();
           })); });
         };
@@ -4402,6 +4406,13 @@ html:not(.dark) .text-slate-400{color:#64748b}
         function renderExam() {
           clearInterval(tick);
           const t = fullTests.find(x => x.id === exam.id), body = $('exBody');
+          if (t.frozen && !t.copy) {
+            body.textContent = ''; body.appendChild(node('p', '', 'Loading the test…'));
+            getDocs(collection(db, 'tests', t.id, 'snapshot'))
+              .then(s => { t.copy = Object.fromEntries(s.docs.map(d => [d.id, { ...d.data(), id: d.id }])); if (exam && exam.id === t.id) renderExam(); })
+              .catch(() => { body.textContent = ''; body.appendChild(node('p', '', 'Could not load the test. Close and try again.')); });
+            return;
+          }
           body.textContent = ''; $('exTime').textContent = '';
           $('exTitle').textContent = t.title;
           const mod = t.modules[exam.m];
@@ -4419,7 +4430,7 @@ html:not(.dark) .text-slate-400{color:#64748b}
           };
           if (Date.now() >= exam.ends) return nextModule();
           clock(); tick = setInterval(clock, 1000);
-          const qs = mod.ids.map(id => published.find(q => q.id === id)).filter(Boolean), q = qs[exam.i];
+          const qs = mod.ids.map(id => t.copy ? t.copy[id] : published.find(q => q.id === id)).filter(Boolean), q = qs[exam.i];
           if (!q) return nextModule();
           const go = (n) => { exam.i = n; exam.review = false; keep(); renderExam(); };
           const review = () => { exam.review = true; keep(); renderExam(); };
@@ -4471,11 +4482,11 @@ html:not(.dark) .text-slate-400{color:#64748b}
           const body = $('exBody'), uid = currentAuthUser.uid, mine = exam;
           body.appendChild(node('p', '', 'Scoring…'));
           try {
-            const qs = t.modules.flatMap(m => m.ids).map(id => published.find(q => q.id === id)).filter(Boolean);
+            const qs = t.modules.flatMap(m => m.ids).map(id => t.copy ? t.copy[id] : published.find(q => q.id === id)).filter(Boolean);
             const results = await Promise.all(qs.map(async q => {
               const answer = mine.answers[q.id] || '';
               await setDoc(doc(db, 'attempts', uid, 'answers', q.id), { answer, at: serverTimestamp() });
-              const key = (await getDoc(doc(db, 'answerKeys', q.id))).data();
+              const key = (await getDoc(t.copy ? doc(db, 'tests', t.id, 'keys', q.id) : doc(db, 'answerKeys', q.id))).data();
               const clean = (v) => String(v).trim().toLowerCase();
               return { q, key, answer, right: key.answer.split(',').map(clean).includes(clean(answer)) };
             }));
@@ -5297,5 +5308,6 @@ document.addEventListener('click', e => {
 <script src="content.js"></script>
 <script src="bank.js"></script>
 <script src="media.js"></script>
+<script src="builder.js"></script>
 </body>
 </html>
